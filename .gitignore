@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+venv/
+.env
+.secret/
+*.db
+*.sqlite3
+sdr_project_export.zip
+*.log
+.DS_Store
+Thumbs.db
+data/voz/
