@@ -1,0 +1,39 @@
+# ============================================================
+#  SDR Modular — configuração geral
+# ============================================================
+
+# Módulo de negócio ativo (pasta dentro de modules/)
+modulo_ativo: odontologia
+
+# Fonte de IA — roteador local do OpenCode (custo R$ 0)
+ia:
+  base_url: "http://127.0.0.1:20128/v1"
+  model: "combo"
+  # A chave é lida de ~/.config/opencode/opencode.json automaticamente.
+  # Descomente abaixo só quiser fixar outra chave aqui:
+  # api_key: "sua-chave-aqui"
+
+# Canais disponíveis para este projeto
+canais:
+  - whatsapp
+  - ligacao
+  - instagram
+  - linkedin
+
+# Prazos de follow-up (em dias) por situação
+followup:
+  lead_quente: 1      # lead pontuou acima do limite
+  lead_morno: 3       # lead mediano
+  lead_frio: 7        # lead fraco
+
+# Transcrição de áudio do lead (Groq Whisper — grátis)
+# Crie sua chave em https://console.groq.com/keys e cole abaixo.
+groq:
+  api_key: ""
+
+# Conexão WhatsApp — Evolution API local (custo R$ 0)
+# Roda em Docker na porta 8081. A chave é o AUTHENTICATION_API_KEY do container.
+whatsapp:
+  evolution_url: "http://localhost:8081"
+  api_key: "fd69b673e9181a10fcbc90fb1e10836d8cfd2cb5"  # substitua pela chave real do container
+  instancia: "sdr-whatsapp"

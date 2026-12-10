@@ -1,0 +1,79 @@
+# ============================================================
+#  MÓDULO: CONSÓRCIO — Qualificação
+# ============================================================
+#  Edite este arquivo para ajustar o que é "lead quente"
+#  para a sua administradora. Não precisa programar.
+
+nome: "Consórcio"
+descricao: "Qualificação de interessados em grupo de consórcio"
+
+# ------------------------------------------------------------
+#  PERGUNTAS — cada uma vale uma pontuação (peso)
+# ------------------------------------------------------------
+perguntas:
+  - id: bem
+    texto: "Qual o bem deseja adquirir no consórcio?"
+    peso: 10
+    tipo: escolha
+    opcoes: ["Carro", "Imóvel", "Moto", "Caminhão", "Equipamento"]
+
+  - id: valor_bem
+    texto: "Qual o valor total do bem?"
+    peso: 15
+    tipo: numero
+
+  - id: entrada
+    texto: "Você tem entrada para dar?"
+    peso: 20
+    tipo: sim_nao
+
+  - id: valor_entrada
+    texto: "Qual o valor da entrada?"
+    peso: 10
+    tipo: numero
+
+  - id: parcelas
+    texto: "Quantas parcelas pretende pagar?"
+    peso: 10
+    tipo: escolha
+    opcoes: ["60", "80", "100", "120", "180"]
+
+  - id: valor_parcela
+    texto: "Qual o valor da parcela mensal?"
+    peso: 15
+    tipo: numero
+
+  - id: renda
+    texto: "Qual sua renda mensal?"
+    peso: 10
+    tipo: escolha
+    opcoes: ["Até R$ 2.000", "R$ 2.001 - R$ 5.000", "R$ 5.001 - R$ 10.000", "Acima de R$ 10.000"]
+
+  - id: objetivo
+    texto: "Qual o principal objetivo do consórcio?"
+    peso: 5
+    tipo: escolha
+    opcoes: ["Trocar de carro", "Comprar casa própria", "Investir em imóvel", "Renovar frota"]
+
+# ------------------------------------------------------------
+#  REGRAS DE PONTUAÇÃO
+# ------------------------------------------------------------
+limites:
+  quente: 70    # acima disso = lead quente
+  morno: 45     # entre 45 e 70 = morno
+  # abaixo de 45 = frio
+
+# ------------------------------------------------------------
+#  REGRA DE LEAD QUENTE (linguagem simples, a IA interpreta)
+# ------------------------------------------------------------
+lead_quente: "entrada == sim E (bem == 'Carro' OU bem == 'Imóvel') E renda >= 'R$ 2.001 - R$ 5.000'"
+
+# ------------------------------------------------------------
+#  INFORMAÇÕES DO NEGÓCIO — usadas na mensagem
+# ------------------------------------------------------------
+negocio:
+  nome: "Administradora [NOME SUA AQUI]"
+  cnpj: "[SUA CNPJ AQUI]"
+  horario: "Atendimento seg a sex, 8h às 18h"
+  diferencial: "Simulação rápida sem consulta ao SPC/SERASA"
+  parcelamento: "Até 180x"

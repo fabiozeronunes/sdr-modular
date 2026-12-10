@@ -1,0 +1,42 @@
+# ============================================================
+#  MÓDULO: ODONTOLOGIA — Objeções e respostas
+# ============================================================
+#  Quando o lead falar uma dessas frases, use a resposta.
+
+objecoes:
+  - gatilho: "tô com medo de dentista"
+    resposta: "Entendo! A gente faz com anestesia e você pode
+               pedir pra parar quando quiser. Quase todos os
+               pacientes ficam surpresos: doeu menos do que esperavam."
+
+  - gatilho: "medo"
+    resposta: "É mais comum do que você imagina. Você controla
+               o ritmo — se precisar uma pausa, a gente para.
+               A primeira avaliação é gratuita e sem compromisso."
+
+  - gatilho: "tá caro"
+    resposta: "Passo um orçamento detalhado pra você ver primeiro.
+               Dá pra parcelar em {parcelamento}. E a primeira
+               avaliação é gratuita."
+
+  - gatilho: "não tenho tempo"
+    resposta: "Tenho encaixes no {horario}. Me diz o dia que
+               funciona melhor e eu já reservo."
+
+  - gatilho: "vou pensar"
+    resposta: "Claro, sem pressa! Te mando o orçamento por
+               WhatsApp pra você ver com calma. Posso?"
+
+  - gatilho: "tenho convênio"
+    resposta: "Ótimo! Me passa o nome do convênio que eu já
+               verifico a cobertura antes da sua visita."
+
+  - gatilho: "já tenho dentista"
+    resposta: "Perfeito, respeito muito essa relação. Se um dia
+               quiser uma segunda opinião, a avaliação é gratuita.
+               Fico à disposição."
+
+  - gatilho: "quanto custa"
+    resposta: "Depende do que você precisa. Me conta o que está
+               te incomodando que eu te passo um valor fechado,
+               sem surpresa. {parcelamento}."

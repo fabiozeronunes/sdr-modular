@@ -1,0 +1,62 @@
+# ============================================================
+#  MÓDULO: ODONTOLOGIA — Qualificação
+# ============================================================
+#  Edite este arquivo para ajustar o que é "lead quente"
+#  no seu consultório. Não precisa programar.
+
+nome: "Consultório Odontológico"
+descricao: "Qualificação de pacientes para clínica odontológica"
+
+# ------------------------------------------------------------
+#  PERGUNTAS — cada uma vale uma pontuação (peso)
+# ------------------------------------------------------------
+perguntas:
+  - id: dor
+    texto: "Você está sentindo dor agora?"
+    peso: 30
+    tipo: sim_nao
+
+  - id: estetica
+    texto: "Quer resolver estética (clareamento, alinhamento, cor)?"
+    peso: 25
+    tipo: sim_nao
+
+  - id: pagamento
+    texto: "Já tem orçamento reservado ou precisa parcelar?"
+    peso: 25
+    tipo: sim_nao
+
+  - id: canal
+    texto: "Como prefere ser atendido: WhatsApp ou ligação?"
+    peso: 20
+    tipo: escolha
+    opcoes: ["WhatsApp", "Ligação", "Tanto faz"]
+
+  - id: urgencia
+    texto: "Quando você gostaria de resolver isso?"
+    peso: 20
+    tipo: escolha
+    opcoes: ["Agora", "Este mês", "Só pesquisando"]
+
+# ------------------------------------------------------------
+#  REGRAS DE PONTUAÇÃO
+# ------------------------------------------------------------
+limites:
+  quente: 60    # acima disso = lead quente
+  morno: 35     # entre 35 e 60 = morno
+  # abaixo de 35 = frio
+
+# ------------------------------------------------------------
+#  REGRA DE LEAD QUENTE (linguagem simples, a IA interpreta)
+# ------------------------------------------------------------
+lead_quente: "dor == sim OU (estetica == sim E pagamento == sim)"
+
+# ------------------------------------------------------------
+#  INFORMAÇÕES DO NEGÓCIO — usadas na mensagem
+# ------------------------------------------------------------
+negocio:
+  nome: "Odontus Estetica Odontologica"
+  cidade: "Cabo Frio, RJ"
+  horario: "Seg a Sex, 8h às 18h"
+  diferencial: "primeira avaliação gratuita"
+  parcelamento: "12x sem juros"

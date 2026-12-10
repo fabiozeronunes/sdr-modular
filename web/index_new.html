@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SDR Modular — Odontologia</title>
+  
+  <!-- Theme toggle persistente em localStorage (aguarda o body existir) -->
+  <script>
+    (function(){
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const key = 'sdr-dark-mode';
+      const enable = () => { document.body.classList.add('dark-mode'); document.documentElement.setAttribute('data-theme','dark'); };
+      const disable = () => { document.body.classList.remove('dark-mode'); document.documentElement.setAttribute('data-theme','light'); };
+      const load = () => {
+        const saved = localStorage.getItem(key);
+        if(saved === '1') enable();
+        else if(prefersDark && !saved) enable();
+        else disable();
+      };
+      const init = () => {
+        load();
+        const toggle = document.getElementById('dark-mode-toggle');
+        if(!toggle) return;
+        toggle.addEventListener('click', ()=>{
+          if(document.body.classList.contains('dark-mode')) {
+            disable(); localStorage.setItem(key, '0');
+          } else {
+            enable(); localStorage.setItem(key, '1');
+          }
+        });
+      };
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Variables - CRM 21Go palette */
+    /* ===== TEMA CLARO (padrão) ===== */
+    :root {
+      --bg-dark: #F4F6FB;
+      --bg-panel: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-surface: #F1F4F9;
+      --fg-primary: #0F172A;
+      --fg-secondary: #334155;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent-orange: #F2911D;
+      --accent-cyan: #1FA99B;
+      --error-red: #DC2626;
+      --success-green: #16A34A;
+      --radius-card: 20px;
+      --radius-sm: 12px;
+      --radius-btn: 999px;
+    }
+    /* ===== TEMA ESCURO ===== */
+    body.dark-mode {
+      --bg-dark: #0B1024;
+      --bg-panel: #141E40;
+      --bg-card: #1A253A;
+      --bg-surface: #16223A;
+      --fg-primary: #F8F9FA;
+      --fg-secondary: #CBD5E1;
+      --muted: #94A3B8;
+      --border: #374151;
+      --accent-cyan: #32BCAD;
+      --error-red: #FCA5A5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Outfit', 'system-ui', 'sans-serif'; background: var(--bg-dark); color: var(--fg-primary); -webkit-font-smoothing: antialiased; touch-action: manipulation; overflow-x: hidden; transition: background-color .25s, color .25s; }
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { color: var(--accent-orange); }
+
+    /* Type scale */
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+
+    /* Colors */
+    .text-orange-500 { color: var(--accent-orange); }
+    .text-cyan-500 { color: var(--accent-cyan); }
+    .text-muted { color: var(--muted); }
+    .text-error { color: var(--error-red); }
+    .text-success { color: var(--success-green); }
+    .bg-orange-500 { background: var(--accent-orange); color: #fff; }
+    .bg-cyan-500 { background: var(--accent-cyan); color: #fff; }
+    .bg-error { background: var(--error-red); color: #fff; }
+    .bg-success { background: var(--success-green); color: #fff; }
+    .border-border { border-color: var(--border); }
+
+    /* Buttons */
+    .btn { border: 0; border-radius: var(--radius-btn); padding: 13px 16px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: 'Outfit', 'system-ui', 'sans-serif'; transition: background 0.2s; }
+    .btn-primary { background: var(--accent-orange); color: #fff; }
+    .btn-primary:hover { background: #e68500; }
+    .btn-secondary { background: transparent; color: var(--fg-secondary); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .btn-tertiary { background: transparent; color: var(--fg-secondary); padding: 8px 12px; font-size: 13px; }
+    .btn-danger { background: var(--error-red); color: #fff; }
+    .btn-confirm { background: var(--success-green); color: #fff; }
+    .btn-cancel { background: transparent; color: var(--fg-secondary); border: 1px solid var(--border); }
+
+    /* Cards */
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 24px; }
+    .dark-mode .card { background: var(--bg-card); }
+    .stat-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px; text-align: center; transition: all 0.2s; }
+    .stat-card:hover { border-color: var(--accent-orange); }
+    .stat-card svg { display: block; margin: 0 auto 12px; width: 32px; height: 32px; }
+    .stat-card .text-2xl { font-size: 1.5rem; line-height: 2rem; font-weight: 700; }
+    .stat-card .text-sm { font-size: 0.875rem; color: var(--muted); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--fg-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:hover td { background: var(--bg-surface); }
+
+    /* Forms */
+    .input { width: 100%; box-sizing: border-box; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 14px; font-size: 16px; color: var(--fg-primary); font-family: 'Outfit', 'system-ui', 'sans-serif'; outline: none; transition: border-color 0.2s; }
+    .input:focus { border-color: var(--accent-orange); }
+    .input::placeholder { color: var(--muted); }
+
+    /* Hero */
+    .hero { background: linear-gradient(180deg, #293C82 0%, #141E40 55%); border-radius: var(--radius-card); padding: 48px 32px; margin-bottom: 24px; }
+    .hero h1 { font-size: 2.25rem; font-weight: 700; line-height: 2.5rem; color: var(--fg-primary); }
+    .hero p { font-size: 1.125rem; color: var(--fg-secondary); margin-top: 8px; }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; padding: 4px 8px; font-size: 0.7rem; font-weight: 600; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge-orange { background: rgba(242,145,29,.14); color: var(--accent-orange); border: 1px solid rgba(242,145,29,.4); }
+    .badge-cyan { background: rgba(50,188,173,.14); color: var(--accent-cyan); border: 1px solid rgba(50,188,173,.4); }
+    .badge-green { background: rgba(22,163,74,.14); color: var(--success-green); border: 1px solid rgba(22,163,74,.4); }
+    .badge-red { background: rgba(252,165,165,.14); color: var(--error-red); border: 1px solid rgba(252,165,165,.4); }
+
+    /* Focus */
+    .btn:focus-visible, .input:focus-visible { outline: 2px solid var(--accent-orange); outline-offset: 2px; }
+
+    /* botões de ação nas linhas da tabela */
+    td .btn-tertiary { display: inline-flex; align-items: center; white-space: nowrap; padding: 6px 12px; font-size: 0.75rem; margin-right: 6px; }
+
+    /* ============ TOOLBAR (busca + filtros em linha) ============ */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .toolbar .input { width: auto; flex: 1 1 200px; min-width: 160px; padding: 10px 12px; font-size: 0.875rem; }
+    .toolbar-busca { flex: 2 1 260px; }
+    .toolbar-filtro { flex: 1 1 170px; }
+    .toolbar-btn { padding: 10px 18px; font-size: 0.85rem; white-space: nowrap; }
+    .view-toggle { display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 3px; }
+    .view-btn { border: 0; background: transparent; color: var(--fg-secondary); font-size: 0.8rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-family: inherit; transition: all .2s; white-space: nowrap; }
+    .view-btn:hover { color: var(--fg-primary); }
+    .view-btn.active-view { background: var(--accent-orange); color: #fff; }
+
+    /* ============ FORMULÁRIOS DAS ABAS (linha organizada) ============ */
+    .form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .form-row .input { width: auto; flex: 1 1 220px; min-width: 170px; padding: 11px 12px; font-size: 0.875rem; }
+    .form-row .btn { padding: 11px 18px; font-size: 0.875rem; white-space: nowrap; }
+    .section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 12px; }
+    .result-box { margin-top: 14px; padding: 14px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--fg-secondary); }
+
+    /* ============ ABAS ============ */
+    .tab-nav { display: flex; gap: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; }
+    .tab-nav button { flex: 1; border: 0; background: transparent; color: var(--fg-secondary); font-family: inherit; font-size: 0.85rem; font-weight: 600; padding: 9px 12px; border-radius: 9px; cursor: pointer; transition: all .2s; white-space: nowrap; }
+    .tab-nav button:hover { background: var(--bg-surface); color: var(--fg-primary); }
+    .tab-nav button.active-view { background: var(--accent-orange); color: #fff; }
+
+    /* ============ MÓDULOS NO TOPO (tabs) ============ */
+    .module-tabs { display: inline-flex; gap: 6px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 999px; padding: 4px; }
+    .module-tab { padding: 7px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--fg-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: 'Outfit', 'system-ui', sans-serif; transition: all 0.2s; }
+    .module-tab:hover { background: var(--bg-surface); color: var(--fg-primary); }
+    .module-tab.active { background: var(--accent-orange); color: #fff; }
+    .header-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* ============ KPIs compactos ============ */
+    .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stats-row .stat-card { padding: 12px 8px; border-radius: var(--radius-sm); }
+    .stat-num { font-size: 1.25rem; line-height: 1.4rem; font-weight: 700; color: var(--fg-primary); }
+    .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ============ KANBAN ============ */
+    .hidden { display: none !important; }
+    .kanban-board { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+    .kanban-col { flex: 0 0 280px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-card); display: flex; flex-direction: column; max-height: 70vh; }
+    .kanban-col-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .kanban-col-header h4 { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-secondary); }
+    .kanban-count { background: var(--bg-surface); border: 1px solid var(--border); color: var(--muted); font-size: 0.7rem; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+    .kanban-col-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 80px; }
+    .kanban-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; cursor: grab; transition: border-color .2s, transform .2s; }
+    .kanban-card:hover { border-color: var(--accent-orange); transform: translateY(-2px); }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card.dragging { opacity: .5; }
+    .kanban-card .kc-name { font-size: 0.95rem; font-weight: 600; color: var(--fg-primary); margin-bottom: 4px; }
+    .kanban-card .kc-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
+    .kanban-card .kc-actions { display: flex; gap: 6px; }
+    .kanban-card .kc-actions button { flex: 1; font-size: 0.7rem; padding: 6px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--fg-secondary); cursor: pointer; font-family: inherit; font-weight: 600; }
+    .kanban-card .kc-actions button:hover { border-color: var(--accent-orange); color: var(--accent-orange); }
+    .kanban-col.drop-target { border-color: var(--accent-orange); background: rgba(242,145,29,.05); }
+    .kanban-empty { font-size: 0.75rem; color: var(--muted); text-align: center; padding: 12px 0; }
+    .dot-novo { background: var(--muted); } .dot-qualificado { background: var(--accent-cyan); } .dot-followup_pronto { background: var(--accent-orange); } .dot-agendado, .dot-reuniao_marcada { background: var(--success-green); } .dot-perdido { background: var(--error-red); }
+    .kanban-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; margin-right: 6px; }
+    #btn-kanban-view.active-view, #btn-table-view.active-view { background: var(--accent-orange); color: #fff; border-color: var(--accent-orange); }
+
+    /* ============ UTILITÁRIOS (layout base) ============ */
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .flex-1 { flex: 1 1 0%; min-width: 0; }
+    .max-w-7xl { width: 100%; max-width: 80rem; margin-left: auto; margin-right: auto; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .w-4 { width: 16px; }
+    .h-4 { height: 16px; }
+    .p-4 { padding: 16px; }
+    .pt-4 { padding-top: 16px; }
+    .pt-6 { padding-top: 24px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-6 { margin-bottom: 24px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-12 { margin-top: 48px; }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-gray-700\/40 { border-bottom-color: var(--border); }
+    .hover\:bg-gray-700\/30:hover { background: var(--bg-surface); }
+    .transition-colors { transition: background-color .2s, border-color .2s, color .2s; }
+    .overflow-x-auto { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .text-white { color: var(--fg-primary); }
+    .text-gray-300 { color: var(--fg-secondary); }
+    .text-muted { color: var(--muted); }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .align-middle { vertical-align: middle; }
+    .space-y-1 > * + * { margin-top: 4px; }
+    ul { list-style: none; margin: 0; padding: 0; }
+
+    /* Conversa do atendimento */
+    .at-historico { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; }
+    .at-msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .at-msg .at-quem { display: block; font-size: 11px; opacity: .7; margin-bottom: 3px; }
+    .at-msg-lead { align-self: flex-start; background: var(--bg-surface); border: 1px solid var(--border); color: var(--fg-primary); border-bottom-left-radius: 4px; }
+    .at-msg-ia { align-self: flex-end; background: var(--accent-orange); color: #fff; border-bottom-right-radius: 4px; }
+    .at-msg-ia .at-quem { color: rgba(255,255,255,.85); }
+    .at-msg-operador { align-self: flex-end; background: var(--accent-cyan); color: #fff; border-bottom-right-radius: 4px; }
+    .at-msg-operador .at-quem { color: rgba(255,255,255,.85); }
+    .at-msg audio { display: block; margin-top: 6px; width: 220px; max-width: 100%; }
+    .at-vazio { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .pref-ativa { background: var(--accent-orange) !important; color: #fff !important; border-color: var(--accent-orange) !important; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent-orange); color: #fff; padding: 10px 16px; z-index: 999; border-radius: 0 0 10px 0; }
+    .skip-link:focus { left: 0; }
+
+    /* ============ RESPONSIVO ============ */
+    /* esconder scrollbars de navegação horizontal (abas, kanban) */
+    .tab-nav, .kanban-board { scrollbar-width: none; -ms-overflow-style: none; }
+    .tab-nav::-webkit-scrollbar, .kanban-board::-webkit-scrollbar { display: none; }
+    /* scrollbar fino na tabela */
+    .card.overflow-x-auto { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    .card.overflow-x-auto::-webkit-scrollbar { height: 6px; }
+    .card.overflow-x-auto::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    .card.overflow-x-auto::-webkit-scrollbar-track { background: transparent; }
+    /* Tablet */
+    @media (max-width: 900px) {
+      .hero { padding: 32px 20px; }
+      .hero h1 { font-size: 1.75rem; line-height: 2.25rem; }
+      .kanban-col { flex: 0 0 250px; }
+      .tab-nav button { font-size: 0.8rem; padding: 9px 8px; }
+      main { padding-left: 12px; padding-right: 12px; }
+    }
+    /* Mobile */
+    @media (max-width: 640px) {
+      .hero { padding: 24px 16px; border-radius: 14px; }
+      .hero h1 { font-size: 1.4rem; line-height: 1.9rem; }
+      .hero p { font-size: 0.95rem; }
+      .stats-row { gap: 8px; }
+      .stats-row .stat-card { padding: 10px 6px; }
+      .stat-num { font-size: 1.1rem; }
+      .stat-label { font-size: 0.62rem; }
+      /* header: título + toggle numa linha, módulos na outra */
+      header .max-w-7xl { flex-wrap: wrap; row-gap: 10px; }
+      .header-toggle { margin-left: auto; }
+      #modulo-ativo { display: none; }
+      .module-tabs { order: 3; width: 100%; }
+      .module-tab { flex: 1; text-align: center; padding: 8px 10px; }
+      /* toolbar empilha */
+      .toolbar .input, .toolbar-busca, .toolbar-filtro { flex: 1 1 100%; min-width: 0; }
+      .toolbar-btn { width: 100%; }
+      .view-toggle { width: 100%; }
+      .view-btn { flex: 1; }
+      /* formulários empilham */
+      .form-row .input { flex: 1 1 100%; min-width: 0; }
+      .form-row .btn { width: 100%; }
+      /* abas: rolagem horizontal */
+      .tab-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .tab-nav button { flex: 0 0 auto; padding: 9px 14px; }
+      /* tabela: rolagem horizontal com colunas legíveis */
+      .card table { min-width: 700px; }
+      /* kanban: colunas menores */
+      .kanban-col { flex: 0 0 230px; max-height: 60vh; }
+      /* cards de ação nas linhas da tabela */
+      td .btn-tertiary { padding: 6px 8px !important; font-size: 0.7rem !important; }
+      footer .max-w-7xl { grid-template-columns: 1fr !important; }
+    }
+    /* Desktop largo */
+    @media (min-width: 1400px) {
+      .hero { padding: 56px 40px; }
+    }
+    /* touch: drag and drop do kanban vira toque */
+    @media (hover: none) {
+      .kanban-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========= HEADER (módulos no topo) ========= -->
+  <header id="main" class="border-b border-border">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+      <span class="text-lg font-semibold tracking-wide">SDR Modular</span>
+      <div class="module-tabs" role="tablist" aria-label="Selecionar módulo">
+        <button class="module-tab active" data-module="odontologia" onclick="setModule('odontologia')">Odontologia</button>
+        <button class="module-tab" data-module="consorcio" onclick="setModule('consorcio')">Consórcio</button>
+      </div>
+      <span id="modulo-ativo" class="text-xs text-muted uppercase">odontologia</span>
+      <button id="dark-mode-toggle" class="btn btn-secondary px-3 py-1.5 text-xs align-middle header-toggle" aria-label="Alternar modo escuro" title="Alternar modo escuro">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h-2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+      <!-- Login area -->
+      <div id="login-container" class="flex items-center gap-2 hidden">
+        <button id="login-btn" class="btn btn-secondary px-3 py-1.5 text-xs" onclick="showLoginForm()">Login</button>
+        <div id="login-form-container" class="border-t border-border pt-2 hidden">
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <input type="text" id="login-username" name="username" placeholder="Usuário" class="input w-32" required />
+            <input type="password" id="login-password" name="password" placeholder="Senha" class="input w-40 mt-2" required />
+            <button type="submit" class="btn btn-primary mt-2">Entrar</button>
+            <a href="#" id="forgot-password" class="text-xs text-muted underline block">Esqueci minha senha</a>
+          </form>
+        </div>
+        <div id="login-status" class="text-xs text-primary hidden"></div>
+      </div>
+      <script>
+      // Auth state management
+      let currentUser = null;
+      let isLoggedIn = false;
+
+      // Check authentication status
+      async function checkAuthStatus() {
+        try {
+          const token = localStorage.getItem("user_token");
+          const headers = {};
+          if (token) headers["X-User-Token"] = token;
+          const response = await fetch("/api/me", { headers: headers });
+          if (response.ok) {
+            const data = await response.json();
+            if (data.ok) {
+              currentUser = data.user;
+              isLoggedIn = true;
+              document.getElementById("login-container").classList.add("hidden");
+              document.getElementById("login-status").classList.remove("hidden");
+              document.getElementById("login-status").textContent = "Logado como: " + currentUser.username;
+              loadLeads();
+            } else {
+              isLoggedIn = false;
+              document.getElementById("login-container").classList.remove("hidden");
+            }
+          } else {
+            isLoggedIn = false;
+            document.getElementById("login-container").classList.remove("hidden");
+          }
+        } catch (err) {
+          console.error("Auth check failed:", err);
+          isLoggedIn = false;
+          document.getElementById("login-container").classList.remove("hidden");
+        }
+      }
+
+      // Show login form
+      function showLoginForm() {
+        document.getElementById("login-container").classList.add("hidden");
+        document.getElementById("login-form-container").classList.remove("hidden");
+      }
+
+      // Handle login form submission
+      async function handleLogin(event) {
+        event.preventDefault();
+        const username = document.getElementById("login-username").value
+        const password = document.getElementById("login-password").value;
+        const statusDiv = document.getElementById("login-status");
+        const btn = event.submitter || event.target;
+       
+        statusDiv.textContent = "Logging in...";
+        statusDiv.className = "text-xs text-primary hidden";
+       
+        try {
+          const response = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await response.json();
+         
+          if (data.ok && data.token) {
+            localStorage.setItem("user_token", data.token);
+            checkAuthStatus();
+          } else {
+            statusDiv.textContent = data.erro || "Login falhou";
+            statusDiv.className = "text-xs text-primary";
+            document.getElementById("login-form-container").classList.remove("hidden");
+          }
+        } catch (err) {
+          console.error("Login error:", err);
+          statusDiv.textContent = "Erro de conexão";
+          statusDiv.className = "text-xs text-primary";
+        }
+      }
+
+      // Handle forgot password
+      function handleForgotPassword(event) {
+        event.preventDefault();
+        const username = document.getElementById("login-username").value;
+        if (!username) return;
+        if (confirm(`Solicitar reset de senha para o usuário "${username}"?
+Isso permitirá o admin definir uma nova senha.`)) {
+          fetch("/api/password_reset_request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username })
+          }).then(async res => {
+            const data = await res.json();
+            alert(data.mensagem || "Requisição enviada");
+          });
+        }
+      }
+
+      // Logout function
+      async function handleLogout() {
+        if (!confirm("Tem certeza que deseja sair?")) return;
+        try {
+          await fetch("/api/logout", { method: "POST" });
+          localStorage.removeItem("user_token");
+          checkAuthStatus();
+        } catch (err) {
+          console.error("Logout error:", err);
+        }
+      }
+
+  <!-- ========= MAIN CONTENT ========= -->
+  <main class="max-w-7xl mx-auto p-4">
+
+    <!-- Painel Superior -->
+    <section class="mb-6">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="totais">10</div><div class="stat-label">Total de leads</div></div>
+        <div class="stat-card"><div class="stat-num" id="followups-hoje">3</div><div class="stat-label">Follow-ups hoje</div></div>
+        <div class="stat-card"><div class="stat-num" id="modulos-count">2</div><div class="stat-label">Módulos</div></div>
+        <div class="stat-card"><div class="stat-num" id="canais-count">—</div><div class="stat-label">Canais ativos</div></div>
+      </div>
+    </section>
+
+    <!-- Abas -->
+    <section class="mb-6">
+      <div class="tab-nav">
+        <button class="active-view" data-tab="leads">Leads</button>
+        <button data-tab="atendimento">Atendimento</button>
+        <button data-tab="qualificar">Qualificar</button>
+        <button data-tab="mensagem">Mensagem</button>
+        <button data-tab="followup">Follow-up</button>
+        <button data-tab="agendar">Agendar</button>
+        <button data-tab="conhecimento">Conhecimento</button>
+        <button data-tab="whatsapp">Conexão</button>
+        <button data-tab="discador">Discador</button>
+      </div>
+    </section>
+
+    <!-- Leads -->
+    <section id="tab-leads" class="pt-4">
+      <section class="card mb-4">
+        <div class="toolbar">
+          <input id="lead-busca" type="text" class="input toolbar-busca" placeholder="Buscar por nome/telefone/empresa...">
+          <select id="lead-filtro-status" class="input toolbar-filtro">
+            <option value="">Todos os status</option>
+            <option value="novo">novo</option>
+            <option value="qualificado">qualificado</option>
+            <option value="mensagem_pronta">msg pronta</option>
+            <option value="enviado">enviado</option>
+            <option value="respondido">respondido</option>
+            <option value="agendado">agendado</option>
+            <option value="reuniao_marcada">reunião</option>
+            <option value="perdido">perdido</option>
+          </select>
+          <div class="view-toggle">
+            <button id="btn-table-view" class="view-btn active-view">☰ Tabela</button>
+            <button id="btn-kanban-view" class="view-btn">▦ Kanban</button>
+          </div>
+          <button id="lead-importar" class="btn btn-primary toolbar-btn">Importar CSV</button>
+          <input id="lead-csv" type="file" accept=".csv" style="display:none;">
+        </div>
+      </section>
+      <section class="card overflow-x-auto">
+        <table>
+          <thead><tr><th>Nome</th><th>Telefone</th><th>Empresa</th><th>Status</th><th>Score</th><th>Ação</th></tr></thead>
+          <tbody id="leads-table">
+            <tr><td colspan="6" class="text-center text-muted" style="padding:24px;">Carregando leads…</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="kanban-section" class="hidden">
+        <div id="kanban-board" class="kanban-board"></div>
+      </section>
+    </section>
+
+    <!-- Atendimento (conversa com IA: texto ou voz gravada) -->
+    <section id="tab-atendimento" class="pt-4 hidden">
+      <section class="card mb-4">
+        <h3 class="section-title">Atendimento — texto ou voz gravada</h3>
+        <div class="form-row">
+          <select id="at-lead-id" class="input"><option value="">Selecione um lead</option></select>
+          <div style="flex:0 0 140px; margin-right:12px;">
+            <label class="text-xs text-muted mb-1">Modo teste:</label>
+            <select id="at-modo-teste" class="input" style="width:100%;">
+              <option value="auto">Automático (IA decide)</option>
+              <option value="texto">Somente texto (sem áudio)</option>
+              <option value="voz">Somente áudio (IA gera voz)</option>
+            </select>
+          </div>
+          <div id="at-preferencia" class="form-row" style="flex:0 1 auto; gap:6px;">
+            <span class="text-xs text-muted" style="align-self:center;">Como o lead quer ser atendido:</span>
+            <button class="btn btn-secondary btn-sm" data-pref="texto" title="Lead prefere ser atendido por texto (mensagem escrita)">Texto</button>
+            <button class="btn btn-secondary btn-sm" data-pref="voz" title="Lead prefere ser atendido por voz (nota de áudio)">Voz gravada</button>
+            <button class="btn btn-tertiary btn-sm" data-pref="" title="Lead escolhe entre texto ou voz (sistema pergunta)">Perguntar</button>
+          </div>
+          <button id="btn-copiar-escolha" class="btn btn-secondary" title="Copia a mensagem que pergunta ao lead se prefere texto ou voz">Copiar pergunta de escolha</button>
+        </div>
+        <div id="at-status-pref" class="text-xs text-muted" style="margin-top:8px;">—</div>
+      </section>
+
+      <section class="card mb-4">
+        <h3 class="section-title">Conversa</h3>
+        <div id="at-historico" class="at-historico">
+          <div class="text-muted text-xs" style="padding:16px;">Selecione um lead para ver a conversa.</div>
+        </div>
+        <div class="form-row" style="margin-top:14px; gap:8px;">
+          <input id="at-msg-lead" class="input" style="flex:1; min-width:200px;"
+            placeholder="Digite a mensagem para o lead…">
+          <button id="btn-enviar-mensagem" class="btn btn-primary">Enviar</button>
+          <button id="btn-atender" class="btn btn-secondary"
+            title="A IA lê a mensagem do lead no campo acima e gera a resposta (custo R$ 0)">Responder com IA</button>
+        </div>
+        <label for="at-modo-automatico" class="text-xs text-muted"
+          style="margin-top:8px; display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
+          <input type="checkbox" id="at-modo-automatico"
+            style="width:15px; height:15px; accent-color:var(--accent-orange); cursor:pointer;">
+          Modo automático — gera a nota de voz da resposta da IA sem precisar clicar em "Gerar voz"
+        </label>
+        <div id="at-resultado" class="result-box" style="display:none; margin-top:14px;"></div>
+      </section>
+    </section>
+
+    <!-- Qualificar -->
+    <section id="tab-qualificar" class="pt-4 hidden">
+      <section class="card">
+        <h3 class="section-title">Qualificar Lead</h3>
+        <div class="form-row">
+          <select id="qual-lead-id" class="input"><option value="">Selecione um lead</option></select>
+          <button id="btn-validar-lead" class="btn btn-primary">Validar lead selecionado</button>
+        </div>
+        <div id="qual-result-box" class="result-box" style="display:none;"></div>
+      </section>
+    </section>
+
+    <!-- Mensagem -->
+    <section id="tab-mensagem" class="pt-4 hidden">
+      <section class="card">
+        <h3 class="section-title">Gerar Mensagem</h3>
+        <div class="form-row">
+          <select id="msg-lead-id" class="input"><option value="">Selecione um lead</option></select>
+          <select id="msg-canal" class="input" style="flex:0 1 170px;">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="ligacao">Ligação</option>
+            <option value="instagram">Instagram</option>
+            <option value="linkedin">LinkedIn</option>
+          </select>
+          <button id="btn-gerar-msg" class="btn btn-primary">Gerar mensagem</button>
+        </div>
+        <div id="msg-resultado" class="result-box" style="display:none; min-height: 3rem;"></div>
+      </section>
+    </section>
+
+    <!-- Follow-up -->
+    <section id="tab-followup" class="pt-4 hidden">
+      <section class="card mb-4">
+        <h3 class="section-title">Follow-up</h3>
+        <div class="form-row">
+          <select id="followup-lead-id" class="input"><option value="">Selecione um lead</option></select>
+          <button id="btn-followup-gerar" class="btn btn-primary">Gerar mensagem de follow-up</button>
+        </div>
+      </section>
+      <section class="card overflow-x-auto" id="followup-mensagens">
+        <table><thead><tr><th>Lead</th><th>Faixa</th><th>Follow-up em</th><th>Mensagem pronta</th><th>Ação</th></tr></thead><tbody id="followup-table"></tbody></table>
+      </section>
+    </section>
+
+    <!-- Agendar -->
+    <section id="tab-agendar" class="pt-4 hidden">
+      <section class="card">
+        <h3 class="section-title">Agendar Follow-up</h3>
+        <div class="form-row">
+          <select id="agendar-lead-id" class="input"><option value="">Selecione um lead</option></select>
+          <input id="agendar-dias" type="number" class="input" placeholder="Dias" min="1" value="7" style="flex:0 1 120px;">
+          <button id="btn-agendar" class="btn btn-primary">Agendar</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- Conhecimento (base .md da empresa/produto) -->
+    <section id="tab-conhecimento" class="pt-4 hidden">
+      <section class="card">
+        <div class="flex justify-between items-center flex-wrap gap-2">
+          <h3 class="section-title" style="margin-bottom:0">Base de Conhecimento — <span id="kc-modulo">—</span></h3>
+          <div class="flex gap-2 flex-wrap">
+            <span id="kc-status" class="text-muted text-xs">Carregando…</span>
+            <button id="kc-btn-modelo" class="btn btn-tertiary">Modelo</button>
+            <button id="kc-btn-upload" class="btn btn-secondary">Enviar .md</button>
+            <button id="kc-btn-salvar" class="btn btn-primary">Salvar</button>
+          </div>
+        </div>
+        <p class="text-xs text-muted" style="margin:8px 0 14px">
+          Este texto é a fonte da IA: empresa, produtos, preços, objeções, PIX e boleto.
+          Salve em <b>Markdown</b>. Cada módulo tem o seu arquivo.
+        </p>
+        <textarea id="kc-texto" class="input" rows="20" spellcheck="false"
+          style="width:100%;min-height:420px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;resize:vertical"
+          placeholder="# Base de conhecimento…"></textarea>
+        <div id="kc-info" class="text-xs text-muted" style="margin-top:8px"></div>
+      </section>
+    </section>
+
+    <!-- Conexão WhatsApp (Evolution API local) -->
+    <section id="tab-whatsapp" class="pt-4 hidden">
+      <section class="card mb-4">
+        <h3 class="section-title">Conexão WhatsApp — Evolution API (custo R$ 0)</h3>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-num" id="wa-api-status" style="font-size:1.05rem;">…</div><div class="stat-label">Evolution API <span id="wa-versao"></span></div></div>
+          <div class="stat-card"><div class="stat-num" id="wa-estado" style="font-size:1.05rem;">…</div><div class="stat-label">Instância <b id="wa-nome-instancia"></b></div></div>
+          <div class="stat-card"><div class="stat-num" id="wa-numero" style="font-size:1.05rem;">—</div><div class="stat-label">Número conectado</div></div>
+          <div class="stat-card"><div class="stat-num" id="wa-perfil" style="font-size:1.05rem;">—</div><div class="stat-label">Perfil no WhatsApp</div></div>
+        </div>
+        <div class="form-row" style="margin-top:14px; gap:8px; flex-wrap:wrap;">
+          <button id="wa-btn-conectar" class="btn btn-primary">Gerar QR Code</button>
+          <button id="wa-btn-desconectar" class="btn btn-secondary">Desconectar</button>
+          <button id="wa-btn-atualizar" class="btn btn-tertiary">Atualizar status</button>
+        </div>
+        <div id="wa-aviso" class="text-xs text-muted" style="margin-top:8px;"></div>
+      </section>
+      <section class="card">
+        <h3 class="section-title">QR Code</h3>
+        <div id="wa-qrcode-box" class="text-muted text-xs" style="padding:8px 0; text-align:center;">
+          Clique em “Gerar QR Code” para conectar o WhatsApp.
+        </div>
+        <div id="wa-instrucoes" class="text-xs text-muted" style="display:none; line-height:1.9;">
+          1. Abra o <b>WhatsApp no celular</b> do número que vai atender os leads.<br>
+          2. Toque em <b>⋮ → Aparelhos conectados → Conectar aparelho</b>.<br>
+          3. Escaneie o código acima.<br>
+          4. Aguarde o status virar <b>Conectado</b> — esta aba atualiza sozinha.
+        </div>
+      </section>
+    </section>
+
+    <!-- Discador (PABX) -->
+    <section id="tab-discador" class="pt-4 hidden">
+      <!-- Empresa PABX -->
+      <section class="card mb-4">
+        <h3 class="section-title">Empresa PABX — quem disca para os leads</h3>
+        <div class="form-row" style="margin-bottom:10px;">
+          <input id="px-nome" class="input" placeholder="Nome da empresa PABX" style="flex:1 1 190px;">
+          <select id="px-tipo" class="input" style="flex:0 1 230px;">
+            <option value="demo">Demo — simulador (custo R$ 0)</option>
+            <option value="http">API HTTP — PABX real</option>
+          </select>
+          <input id="px-url" class="input" placeholder="URL da API (https://…)" style="flex:1 1 210px;">
+          <input id="px-token" class="input" placeholder="Token da API" style="flex:1 1 150px;">
+          <input id="px-origem" class="input" placeholder="Número de origem" style="flex:0 1 150px;">
+          <button id="px-salvar" class="btn btn-primary">Cadastrar PABX</button>
+        </div>
+        <div id="px-aviso" class="text-xs text-muted" style="margin-bottom:8px;"></div>
+        <div id="px-lista" class="text-xs"></div>
+      </section>
+
+      <!-- Campanha -->
+      <section class="card mb-4">
+        <h3 class="section-title">Campanha — liga, qualifica e envia para atendimento</h3>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-num" id="dc-na-fila" style="font-size:1.05rem;">0</div><div class="stat-label">Na fila</div></div>
+          <div class="stat-card"><div class="stat-num" id="dc-andamento" style="font-size:1.05rem;">0</div><div class="stat-label">Em ligação</div></div>
+          <div class="stat-card"><div class="stat-num" id="dc-qualificadas" style="font-size:1.05rem;">0</div><div class="stat-label">Qualificadas</div></div>
+          <div class="stat-card"><div class="stat-num" id="dc-enviadas" style="font-size:1.05rem;">0</div><div class="stat-label">Enviadas p/ atendimento</div></div>
+          <div class="stat-card"><div class="stat-num" id="dc-falharam" style="font-size:1.05rem;">0</div><div class="stat-label">Falharam</div></div>
+        </div>
+        <div class="form-row" style="margin-top:14px; border-top:1px solid var(--border); padding-top:14px;">
+          <h4 style="margin-bottom:8px; font-size:0.875rem;">Importar leads CSV</h4>
+          <input type="file" id="dc-csv-import" accept=".csv" class="input" style="flex:1 1 250px; margin-right:8px;">
+          <button id="dc-csv-import-btn" class="btn btn-primary">Importar</button>
+          <span id="dc-csv-status" class="text-xs text-muted"></span>
+        </div>
+
+        <select id="dc-modulo" class="input" style="flex:1 1 150px;">
+          <option value="">Selecione o módulo</option>
+            <option value="novo">novo</option>
+            <option value="qualificado">qualificado</option>
+            <option value="mensagem_pronta">msg pronta</option>
+            <option value="enviado">enviado</option>
+            <option value="respondido">respondido</option>
+            <option value="agendado">agendado</option>
+            <option value="reuniao_marcada">reunião</option>
+            <option value="perdido">perdido</option>
+          </select>
+          <select id="dc-faixa" class="input" style="flex:0 1 150px;">
+            <option value="">Todas as faixas</option>
+            <option value="quente">quente</option>
+            <option value="morno">morno</option>
+            <option value="frio">frio</option>
+          </select>
+          <input id="dc-limite" type="number" class="input" value="20" min="1" max="500"
+            placeholder="Limite" style="flex:0 1 100px;">
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <select id="dc-destino" class="input" style="flex:0 1 280px;">
+            <option value="ia">Enviar para atendimento da IA</option>
+            <option value="manual">Enviar para atendimento manual</option>
+          </select>
+          <label class="text-xs" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="dc-voz"> Gerar voz na mensagem</label>
+          <label class="text-xs" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="dc-auto" checked> Qualificar e enviar automático</label>
+          <button id="dc-iniciar" class="btn btn-primary">Iniciar discagem</button>
+          <button id="dc-parar" class="btn btn-secondary">Parar campanha</button>
+        </div>
+        <div id="dc-aviso" class="text-xs text-muted" style="margin-top:8px;"></div>
+      </section>
+
+      <!-- Ligações em andamento -->
+      <section class="card mb-4">
+        <h3 class="section-title">Ligações em andamento</h3>
+        <div id="dc-fila-vazia" class="text-xs text-muted" style="padding:6px 0 10px;">
+          Nenhuma ligação na fila. Cadastre a PABX e inicie uma campanha acima.
+        </div>
+        <div class="overflow-x-auto" id="dc-fila-box" style="display:none;">
+          <table>
+            <thead><tr><th>Lead</th><th>Telefone</th><th>Status</th><th>Resultado</th><th>Placar</th><th>Ações</th></tr></thead>
+            <tbody id="dc-fila-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Histórico -->
+      <section class="card">
+        <h3 class="section-title">Histórico de ligações</h3>
+        <div class="overflow-x-auto">
+          <table>
+            <thead><tr><th>Lead</th><th>Status</th><th>Resultado</th><th>Placar</th><th>Destino</th><th>Mensagem / voz</th></tr></thead>
+            <tbody id="dc-hist-table"></tbody>
+          </table>
+        </div>
+        <div id="dc-hist-vazia" class="text-xs text-muted" style="padding:6px 0;">Sem ligações ainda.</div>
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="mt-12 pt-6 border-t border-border text-xs text-muted"><div class="max-w-7xl mx-auto grid grid-cols-2 gap-4"><div><h4 class="font-medium mb-2">SDR Modular</h4><ul class="space-y-1"><li><a href="#" class="text-muted">Privacidade</a></li><li><a href="#" class="text-muted">Termos</a></li></ul></div><div><h4 class="font-medium mb-2">Recursos</h4><ul class="space-y-1"><li><a href="#" class="text-muted">API</a></li><li><a href="#" class="text-muted">Docs</a></li></ul></div></footer>
+
+  <script>
+    // Initialize module from localStorage
+    (function(){
+      const saved = localStorage.getItem('sdr-active-module');
+      const htmlModulo = document.getElementById('modulo-ativo');
+      if(saved) htmlModulo.textContent = saved;
+      document.querySelectorAll('.module-tab').forEach(b => b.classList.remove('active'));
+      const initialBtn = document.querySelector(`.module-tab[data-module="${saved || 'odontologia'}"]`);
+      if(initialBtn) initialBtn.classList.add('active');
+    })();
+
+    window.setModule = function(moduleName) {
+      localStorage.setItem('sdr-active-module', moduleName);
+      document.getElementById('modulo-ativo').textContent = moduleName;
+      document.querySelectorAll('.module-tab').forEach(b => b.classList.remove('active'));
+      const selectedBtn = document.querySelector(`.module-tab[data-module="${moduleName}"]`);
+      if(selectedBtn) selectedBtn.classList.add('active');
+      Toast(`Módulo alterado para ${moduleName}`, 'sucesso');
+      // recarrega leads do novo módulo (tabela, selects, stats, kanban)
+      if(typeof loadLeads === 'function') loadLeads();
+      if(typeof KC_CARREGADO !== 'undefined') KC_CARREGADO = null;  // módulo mudou → recarrega base
+    };
+
+    // ============ ABAS (navegação) ============
+    const TAB_SECTIONS = ['leads', 'atendimento', 'qualificar', 'mensagem', 'followup', 'agendar', 'conhecimento', 'whatsapp', 'discador'];
+    function showTab(name) {
+      TAB_SECTIONS.forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if(el) el.classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-nav button').forEach(b => {
+        b.classList.toggle('active-view', b.dataset.tab === name);
+      });
+      if(name === 'leads' && !document.getElementById('kanban-section').classList.contains('hidden')) renderKanban();
+      if(name === 'conhecimento') loadConhecimento();
+      if(name === 'whatsapp' && typeof loadConexao === 'function') loadConexao();
+      if(name === 'discador' && typeof dcIniciarPoll === 'function') dcIniciarPoll();
+      else if(name !== 'discador' && typeof dcPararPoll === 'function') dcPararPoll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.tab-nav button').forEach(b => {
+      b.addEventListener('click', () => showTab(b.dataset.tab));
+    });
+
+    // ============ CONHECIMENTO (base .md por módulo) ============
+    let KC_CARREGADO = null;  // módulo cujo conteúdo está no editor
+    async function loadConhecimento(force = false) {
+      const modulo = document.getElementById('modulo-ativo').textContent.trim();
+      if(!force && KC_CARREGADO === modulo) return;
+      const status = document.getElementById('kc-status');
+      status.textContent = 'Carregando…';
+      try {
+        const r = await fetch('/api/conhecimento?modulo=' + encodeURIComponent(modulo)).then(x => x.json());
+        document.getElementById('kc-modulo').textContent = modulo;
+        document.getElementById('kc-texto').value = r.conteudo || '';
+        const quando = r.atualizado_em ? `atualizado ${r.atualizado_em}` : 'nunca salvo';
+        const fonte = r.fonte ? ` · fonte: ${r.fonte}` : '';
+        document.getElementById('kc-info').textContent =
+          `${r.palavras || 0} palavra(s) · ${r.bytes || 0} byte(s) · ${quando}${fonte}` +
+          (r.arquivo ? ` · arquivo: ${r.arquivo}` : '');
+        status.textContent = r.tem_conteudo ? '✔ Conteúdo ativo' : '⚠ Vazio';
+        status.style.color = r.tem_conteudo ? 'var(--success-green)' : 'var(--accent-orange)';
+        KC_CARREGADO = modulo;
+      } catch(e) {
+        status.textContent = 'Erro ao carregar';
+        status.style.color = 'var(--error-red)';
+      }
+    }
+
+    document.getElementById('kc-btn-salvar').addEventListener('click', async () => {
+      const modulo = document.getElementById('modulo-ativo').textContent.trim();
+      const conteudo = document.getElementById('kc-texto').value;
+      try {
+        const r = await fetch('/api/conhecimento', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ modulo, conteudo })
+        }).then(x => x.json());
+        if(r.erro) { Toast(r.erro, 'error'); return; }
+        Toast('Base de conhecimento salva', 'sucesso');
+        KC_CARREGADO = null;
+        loadConhecimento(true);
+      } catch(e) { Toast('Erro ao salvar', 'error'); }
+    });
+
+    document.getElementById('kc-btn-modelo').addEventListener('click', async () => {
+      const modulo = document.getElementById('modulo-ativo').textContent.trim();
+      try {
+        const r = await fetch('/api/conhecimento/template?modulo=' + encodeURIComponent(modulo)).then(x => x.json());
+        document.getElementById('kc-texto').value = r.template || '';
+        Toast('Modelo inserido — edite e salve', 'aviso');
+      } catch(e) { Toast('Erro ao carregar modelo', 'error'); }
+    });
+
+    document.getElementById('kc-btn-upload').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.md,text/markdown,text/plain';
+      input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if(!file) return;
+        const conteudo = await file.text();
+        const modulo = document.getElementById('modulo-ativo').textContent.trim();
+        try {
+          const r = await fetch('/api/conhecimento', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ modulo, conteudo, filename: file.name })
+          }).then(x => x.json());
+          if(r.erro) { Toast(r.erro, 'error'); return; }
+          Toast(`Arquivo "${file.name}" salvo no módulo ${modulo}`, 'sucesso');
+          KC_CARREGADO = null;
+          loadConhecimento(true);
+        } catch(e) { Toast('Erro ao enviar arquivo', 'error'); }
+      };
+      input.click();
+    });
+
+    // ============ ATENDIMENTO (texto ou voz gravada) ============
+    let AT_LEAD = null;          // lead selecionado no atendimento
+    let AT_RESPOSTA = '';        // última resposta da IA (para gerar áudio)
+
+    async function loadConversa() {
+      const sel = document.getElementById('at-lead-id');
+      const lid = sel.value;
+      const box = document.getElementById('at-historico');
+      if(!lid) {
+        AT_LEAD = null;
+        box.innerHTML = '<div class="at-vazio">Selecione um lead para ver a conversa.</div>';
+        document.getElementById('at-resultado').style.display = 'none';
+        document.getElementById('at-status-pref').textContent = '—';
+        document.querySelectorAll('#at-preferencia [data-pref]').forEach(b => b.classList.remove('pref-ativa'));
+        return;
+      }
+      try {
+        const r = await fetch(`/api/conversa?lead_id=${lid}`).then(x => x.json());
+        if(r.erro) { Toast(r.erro, 'error'); return; }
+        AT_LEAD = r.lead;
+        renderHistorico(r.historico || []);
+        atualizarPrefUI(r.lead.preferencia || '');
+        document.getElementById('at-status-pref').textContent =
+          `${r.lead.nome} · ${r.lead.telefone || 'sem telefone'} · preferência: ${prefLabel(r.lead.preferencia)}`;
+      } catch(e) { Toast('Erro ao carregar conversa', 'error'); }
+    }
+
+    function prefLabel(p) {
+      return p === 'texto' ? 'Texto' : p === 'voz' ? 'Voz gravada' : 'não escolhida (mande a pergunta)';
+    }
+
+    function atualizarPrefUI(pref) {
+      document.querySelectorAll('#at-preferencia [data-pref]').forEach(b => {
+        b.classList.toggle('pref-ativa', b.dataset.pref === pref);
+      });
+    }
+
+    function renderHistorico(msgs) {
+      const box = document.getElementById('at-historico');
+      if(!msgs.length) {
+        box.innerHTML = '<div class="at-vazio">Nenhuma mensagem ainda. Mande a pergunta de escolha e cole as respostas do lead.</div>';
+        return;
+      }
+      box.innerHTML = msgs.map(m => {
+        const quem = m.papel === 'lead' ? (AT_LEAD ? AT_LEAD.nome : 'Lead')
+                   : m.papel === 'ia' ? 'IA (resposta)' : 'Você (enviado)';
+        const classe = m.papel === 'lead' ? 'at-msg-lead' : m.papel === 'ia' ? 'at-msg-ia' : 'at-msg-operador';
+        const audio = m.audio ? `<audio controls preload="none" src="/voz/${escapeHtml(m.audio)}"></audio>` : '';
+        return `<div class="at-msg ${classe}"><span class="at-quem">${escapeHtml(quem)} · ${escapeHtml(m.criado_em || '')}</span>${escapeHtml(m.texto)}${audio}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // selecionar lead → carrega conversa
+    document.getElementById('at-lead-id').addEventListener('change', loadConversa);
+
+    // seletor de modo de teste (texto/voz/automático)
+    document.getElementById('at-modo-teste').addEventListener('change', async () => {
+      const modo = document.getElementById('at-modo-teste').value;
+      // Armazena o modo escolhido no lead para testes
+      if(AT_LEAD) {
+        await fetch(`/api/leads/${AT_LEAD.id}/preferencia`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ preferencia: modo === 'voz' ? 'voz' : 'texto' })
+        }).then(x => x.json());
+      }
+    });
+
+    // botões de preferência (texto / voz / perguntar)
+    document.querySelectorAll('#at-preferencia [data-pref]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if(!AT_LEAD) return Toast('Selecione um lead.', 'aviso');
+        const pref = btn.dataset.pref;
+        try {
+          const r = await fetch(`/api/leads/${AT_LEAD.id}/preferencia`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ preferencia: pref })
+          }).then(x => x.json());
+          if(r.erro) return Toast(r.erro, 'error');
+          AT_LEAD.preferencia = pref;
+          atualizarPrefUI(pref);
+          document.getElementById('at-status-pref').textContent =
+            `${AT_LEAD.nome} · preferência: ${prefLabel(pref)}`;
+          Toast(pref ? `Preferência definida: ${prefLabel(pref)}` : 'Pergunta de escolha pronta para copiar', 'sucesso');
+        } catch(e) { Toast('Erro ao salvar preferência', 'error'); }
+      });
+    });
+
+    // copia a pergunta "texto ou voz?" para o lead
+    document.getElementById('btn-copiar-escolha').addEventListener('click', async () => {
+      const sel = document.getElementById('at-lead-id');
+      if(!sel.value) return Toast('Selecione um lead.', 'aviso');
+      let texto = '';
+      try {
+        const r = await fetch(`/api/conversa?lead_id=${sel.value}`).then(x => x.json());
+        texto = r.pergunta_escolha || '';
+      } catch(e) {}
+      if(!texto) return Toast('Erro ao montar a pergunta', 'error');
+      copiar(texto, 'Pergunta de escolha copiada! Cole no WhatsApp.');
+    });
+
+    // ---- entrada: texto colado OU áudio do lead (transcrito na Groq) ----
+    let AT_ENTRADA = 'texto';
+    document.querySelectorAll('#at-entrada [data-entrada]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        AT_ENTRADA = btn.dataset.entrada;
+        document.querySelectorAll('#at-entrada [data-entrada]').forEach(b =>
+          b.classList.toggle('pref-ativa', b === btn));
+        const ehAudio = AT_ENTRADA === 'audio';
+        document.getElementById('at-caixa-texto')?.style && (document.getElementById('at-caixa-texto').style.display = ehAudio ? 'none' : 'flex');
+        document.getElementById('at-caixa-audio')?.style && (document.getElementById('at-caixa-audio').style.display = ehAudio ? 'block' : 'none');
+        const bta = document.getElementById('btn-atender');
+        if(bta) bta.textContent =
+          ehAudio ? 'Transcrever e responder' : 'Responder com IA';
+        const aviso = document.getElementById('at-aviso-entrada');
+        if(aviso) aviso.textContent = ehAudio
+          ? 'Escolha a nota de voz do lead (WhatsApp manda .ogg). A Groq transcreve e a IA responde em cima — o áudio fica tocável na conversa.'
+          : 'Cole o texto que o lead mandou.';
+      });
+    });
+
+    // responder com IA (modo automático: IA responde quando lead envia mensagem)
+    const btnAtender = document.getElementById('btn-atender');
+    if(btnAtender) btnAtender.addEventListener('click', async () => {
+      const lid = document.getElementById('at-lead-id').value;
+      if(!lid) return Toast('Selecione um lead.', 'aviso');
+      const texto = document.getElementById('at-msg-lead').value.trim();
+      if(!texto) return Toast('Digite a mensagem do lead.', 'aviso');
+      const modo_automatico = document.getElementById('at-modo-automatico').checked;
+      const btn = document.getElementById('btn-atender');
+      btn.disabled = true; btn.textContent = 'Pensando…';
+      try {
+        const r = await fetch(`/api/leads/${lid}/atender`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ texto, modulo: document.getElementById('modulo-ativo').textContent.trim(), modo_automatico })
+        }).then(x => x.json());
+        if(r.erro) { Toast(r.erro, 'error'); return; }
+        AT_RESPOSTA = r.resposta;
+        document.getElementById('at-msg-lead').value = '';
+        if(r.preferencia) {
+          AT_LEAD = AT_LEAD || {}; AT_LEAD.preferencia = r.lead_preferencia;
+          atualizarPrefUI(r.lead_preferencia);
+          Toast(`Lead escolheu: ${prefLabel(r.lead_preferencia)}`, 'sucesso');
+        }
+        mostrarResposta(r.resposta, r.lead_preferencia || '');
+        if(r.audio_gerado) {
+          // mostra áudio gerado automaticamente (a caixa foi criada por mostrarResposta)
+          const ab = document.getElementById('at-audio-box');
+          if(ab) {
+            ab.style.display = 'block';
+            ab.innerHTML = `<div class="text-xs text-muted" style="margin-bottom:4px;">Voz gerada automaticamente (${Math.round((r.bytes||0)/1024)} KB) — toque para ouvir, depois envie no WhatsApp:</div> <audio controls src="/voz/${r.audio_gerado}"></audio> <a class="btn btn-secondary btn-sm" href="/voz/${r.audio_gerado}" download style="margin-left:8px;">Baixar mp3</a>`;
+          }
+          Toast('Voz gerada automaticamente!', 'sucesso');
+        }
+        await loadConversa();
+      } catch(e) { Toast('Erro ao gerar resposta', 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Responder com IA'; }
+    });
+
+    // Envia mensagem para o lead (saída)
+    document.getElementById('btn-enviar-mensagem').addEventListener('click', async () => {
+      const lid = document.getElementById('at-lead-id').value;
+      if(!lid) return Toast('Selecione um lead.', 'aviso');
+      const texto = document.getElementById('at-msg-lead').value.trim();
+      if(!texto) return Toast('Digite a mensagem.', 'aviso');
+      // Salva a mensagem no histórico como do operador
+      try {
+        await fetch(`/api/leads/${lid}/enviado`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ texto })
+        }).then(x => x.json());
+        // Adiciona na UI imediatamente
+        const historico = document.getElementById('at-historico');
+        const data = new Date();
+        const hora = data.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+        const msgHtml = `<div class="at-msg-operador"><span class="at-quem">Você · ${hora}</span>${escapeHtml(texto)}</div>`;
+        historico.innerHTML += msgHtml;
+        historico.scrollTop = historico.scrollHeight;
+        document.getElementById('at-msg-lead').value = '';
+        Toast('Mensagem enviada!', 'sucesso');
+      } catch(e) { Toast('Erro ao enviar', 'error'); }
+    });
+
+    // Enter envia
+    document.getElementById('at-msg-lead').addEventListener('keydown', e => {
+      if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('btn-atender')?.click(); }
+    });
+
+    // caixa com a resposta: copiar texto / gerar voz / confirmar envio
+    function mostrarResposta(texto, pref) {
+      const box = document.getElementById('at-resultado');
+      const destaqueVoz = pref === 'voz';
+      box.innerHTML = `
+        <p class="text-xs text-muted" style="margin-bottom:6px;">Resposta da IA${destaqueVoz ? ' · lead escolheu VOZ — gere a nota de voz abaixo' : ''}:</p>
+        <p id="at-texto-resposta" style="white-space:pre-wrap; margin-bottom:10px;">${escapeHtml(texto)}</p>
+        <div class="form-row" style="gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" id="at-copiar" title="Copiar a resposta para a área de transferência">Copiar texto</button>
+          <button class="btn ${destaqueVoz ? 'btn-primary' : 'btn-secondary'} btn-sm" id="at-voz" title="Gerar nota de áudio da resposta (edge-tts)">Gerar voz</button>
+          <button class="btn btn-tertiary btn-sm" id="at-enviado" title="Confirmar que enviou a resposta ao lead">Marcar como enviado</button>
+        </div>
+        <div id="at-audio-box" style="display:none; margin-top:10px;"></div>`;
+      box.style.display = 'block';
+
+      document.getElementById('at-copiar').addEventListener('click', () => {
+        copiar(texto, 'Resposta copiada!');
+      });
+
+      document.getElementById('at-voz').addEventListener('click', async () => {
+        const b = document.getElementById('at-voz');
+        b.disabled = true; b.textContent = 'Gerando…';
+        try {
+          const r = await fetch('/api/voz', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ texto })
+          }).then(x => x.json());
+          if(r.erro) { Toast(r.erro, 'error'); return; }
+          const ab = document.getElementById('at-audio-box');
+          ab.style.display = 'block';
+          ab.innerHTML = `
+            <div class="text-xs text-muted" style="margin-bottom:4px;">Nota de voz pronta (${Math.round((r.bytes||0)/1024)} KB) — toque para ouvir, depois baixe e envie no WhatsApp:</div>
+            <audio controls src="${r.url}"></audio>
+            <a class="btn btn-secondary btn-sm" href="${r.url}" download="${r.arquivo}" style="margin-left:8px;">Baixar mp3</a>`;
+          Toast('Áudio pronto!', 'sucesso');
+        } catch(e) { Toast('Erro ao gerar áudio', 'error'); }
+        finally { b.disabled = false; b.textContent = 'Gerar voz (nota de áudio)'; }
+      });
+
+      document.getElementById('at-enviado').addEventListener('click', async () => {
+        try {
+          await fetch(`/api/leads/${lidGlobal()}/enviado`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ texto })
+          });
+          Toast('Marcado como enviado', 'sucesso');
+          await loadConversa();
+        } catch(e) { Toast('Erro', 'error'); }
+      });
+    }
+
+    function lidGlobal() { return document.getElementById('at-lead-id').value; }
+
+    // Lead status labels
+    const statusLabels = { 'novo': 'Novo', 'qualificado': 'Qualificado', 'mensagem_pronta': 'Msg Pronta', 'enviado': 'Enviado', 'respondido': 'Respondido', 'agendado': 'Agendado', 'reuniao_marcada': 'Reunião', 'perdido': 'Perdido' };
+
+    // Render leads + KPIs ao carregar
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // Canais ativos = opções do select de canal (fonte única)
+      const canalSel = document.getElementById('msg-canal');
+      const canaisEl = document.getElementById('canais-count');
+      if(canalSel && canaisEl) canaisEl.textContent = canalSel.options.length;
+      // leads do módulo ativo
+      loadLeads();
+    });
+
+    // Busca/filter (a lógica de filtragem fica em renderLeadsTable/renderKanban)
+    document.getElementById('lead-busca').addEventListener('input', ()=>{});
+    document.getElementById('lead-filtro-status').addEventListener('change', ()=>{});
+
+    // Buttons actions
+    document.body.addEventListener('click', async (e)=>{
+      const btn = e.target.closest('button[data-action]');
+      if(!btn) return;
+      const lid = btn.dataset.id;
+      const acao = btn.dataset.action;
+      const moduloAtual = document.getElementById('modulo-ativo').textContent;
+
+      if(acao === 'qualificar') {
+        const r = await fetch(`http://localhost:8088/api/qualificar/${lid}`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({modulo: moduloAtual})
+        }).then(r=>r.json());
+        if(r.erro) Toast(r.erro, 'error');
+        else { Toast(`Lead ${r.status || 'atualizado'}`, 'sucesso'); loadLeads(); }
+      }
+
+      if(acao === 'mensagem') {
+        const r = await fetch(`http://localhost:8088/api/mensagem/${lid}`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({canal: 'whatsapp', modulo: moduloAtual})
+        }).then(r=>r.json());
+        if(r.erro) Toast(r.erro, 'error');
+        else copiar(r.mensagem, `Mensagem copiada! Canal: ${r.canal}`);
+      }
+
+      if(acao === 'status') {
+        const novo = prompt('Novo status:') || 'novo';
+        const r = await fetch(`http://localhost:8088/api/status/${lid}`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status: novo})
+        }).then(r=>r.json());
+        if(r.erro) Toast(r.erro, 'error');
+        else { Toast(`Status atualizado para ${novo}`, 'sucesso'); loadLeads(); }
+      }
+    });
+
+    // Qualificar lead
+    document.getElementById('btn-validar-lead').addEventListener('click', async ()=>{
+      const lid = document.getElementById('qual-lead-id').value;
+      if(!lid) return Toast('Selecione um lead.', 'aviso');
+      const mod = prompt('Módulo:', 'odontologia');
+      const r = await fetch(`http://localhost:8088/api/qualificar/${lid}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({modulo: mod||'odontologia'})
+      }).then(r=>r.json());
+      const box = document.getElementById('qual-result-box');
+      if(r.erro){ box.innerHTML=`<p class="text-error">${r.erro}</p>`; box.style.display='block'; }
+      else { box.innerHTML=`<p><strong>Nome:</strong> ${r.nome}</p><p><strong>Score:</strong> ${r.score}</p><p><strong>Faixa:</strong> ${r.faixa}</p><p><strong>Status:</strong> <span class="badge badge-green">${r.status}</span></p>`; box.style.display='block'; }
+    });
+
+    // Gerar mensagem
+    document.getElementById('btn-gerar-msg').addEventListener('click', async ()=>{
+      const lid = document.getElementById('msg-lead-id').value;
+      if(!lid) return Toast('Selecione um lead.', 'aviso');
+      const canal = document.getElementById('msg-canal').value;
+      const moduloAtual = document.getElementById('modulo-ativo').textContent;
+      const r = await fetch(`http://localhost:8088/api/mensagem/${lid}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({canal, modulo: moduloAtual})
+      }).then(r=>r.json());
+      const resDiv = document.getElementById('msg-resultado');
+      if(r.erro){ resDiv.innerHTML=`<p class="text-error">${r.erro}</p>`; }
+      else { resDiv.innerHTML=`<p>${r.mensagem.replace(/\n/g, '<br>')}</p>`; }
+      resDiv.style.display = 'block';
+    });
+
+    // Follow-up
+    document.getElementById('btn-followup-gerar').addEventListener('click', async ()=>{
+      const lid = document.getElementById('followup-lead-id').value;
+      if(!lid) return Toast('Selecione um lead.', 'aviso');
+      const r = await fetch(`http://localhost:8088/api/followup_msg/${lid}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({canal: 'whatsapp'})
+      }).then(r=>r.json());
+      if(r.erro) Toast(r.erro, 'error');
+      else copiar(r.mensagem, 'Follow-up copiado!');
+    });
+    document.getElementById('followup-mensagens').addEventListener('click', async ()=>{
+      const resp = await fetch(`http://localhost:8088/api/followup_todos`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({modulo: document.getElementById('modulo-ativo').textContent})
+      }).then(r=>r.json());
+      const tbody = document.getElementById('followup-table');
+      if(!resp||!resp.fila||resp.fila.length===0){ tbody.innerHTML='<tr><td colspan="5" class="p-6 text-center text-muted">Nenhum follow-up pendente.</td></tr>'; return; }
+      tbody.innerHTML = resp.fila.map((r,i)=>`<tr class="border-b border-gray-700/40 hover:bg-gray-700/30 transition-colors"><td>${r.nome}</td><td>${r.faixa}</td><td>${r.followup_em||'-'}</td><td><textarea class="w-full rounded-md border p-2 text-xs resize-none" readonly>${(r.mensagem_pronta||'').replace(/\n/g, '<br>')}</textarea></td><td><button class="btn btn-tertiary text-xs px-2 py-1" data-id="${r.id}" data-action="followup-enviar">Enviar</button></td></tr>`).join('');
+
+      const newTbody = document.getElementById('followup-table');
+      newTbody.replaceWith(newTbody.cloneNode(true));
+    });
+
+    // Follow-up enviar
+    document.body.addEventListener('click', async (e)=>{
+      const btn = e.target.closest('button[data-action="followup-enviar"]');
+      if(!btn) return;
+      const rid = btn.dataset.id;
+      const resp = await fetch(`http://localhost:8088/api/followup_todos`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({modulo: document.getElementById('modulo-ativo').textContent})
+      }).then(r=>r.json());
+      const item = resp.fila.find(x=>x.id===rid);
+      if(!item) return;
+      const statusR = await fetch(`http://localhost:8088/api/status/${item.id}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status: 'mensagem_pronta'})
+      }).then(r=>r.json());
+      if(statusR.erro) Toast(statusR.erro, 'error');
+      else { const msgR = await fetch(`http://localhost:8088/api/mensagem/${item.id}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({canal: 'whatsapp', modulo: document.getElementById('modulo-ativo').textContent})}).then(r=>r.json()); if(msgR.mensagem) copiar(msgR.mensagem, 'Follow-up enviado + mensagem copiada!'); }
+    });
+
+    // Agendar
+    document.getElementById('btn-agendar').addEventListener('click', async ()=>{
+      const lid = document.getElementById('agendar-lead-id').value;
+      if(!lid) return Toast('Selecione um lead.', 'aviso');
+      const dias = document.getElementById('agendar-dias').value || 7;
+      const r = await fetch(`http://localhost:8088/api/agendar/${lid}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({dias})}).then(r=>r.json());
+      if(r.erro) Toast(r.erro, 'error');
+      else { const d = new Date(Date.now()+dias*86400000); Toast(`Agendado para ${d.toLocaleDateString('pt-BR')}`, 'sucesso'); }
+    });
+
+    // ============ KANBAN ============
+    const KANBAN_COLS = [
+      { key: 'novo', label: 'Novo' },
+      { key: 'qualificado', label: 'Qualificado' },
+      { key: 'followup_pronto', label: 'Follow-up pronto' },
+      { key: 'agendado', label: 'Agendado' },
+      { key: 'perdido', label: 'Perdido' }
+    ];
+    // Leads do módulo ativo (carregados da API)
+    let LEADS_DATA = [
+      { id: 1, nome: "Maria Silva", tel: "(11) 98888-7777", empresa: "", status: "novo", score: "quente", modulo: "odontologia" },
+      { id: 2, nome: "Joao Santos", tel: "(21) 97777-6666", empresa: "", status: "followup_pronto", score: "morno", modulo: "odontologia" },
+      { id: 3, nome: "Ana Oliveira", tel: "(31) 96666-5555", empresa: "Empresa X", status: "followup_pronto", score: "frio", modulo: "odontologia" }
+];
+
+    // faixa de score → texto amigável
+    function faixaLabel(f) {
+      if(!f) return '';
+      const s = String(f).toLowerCase();
+      if(s.includes('quent')) return 'quente';
+      if(s.includes('morn')) return 'morno';
+      if(s.includes('fri')) return 'frio';
+      return s;
+    }
+
+    // Escape HTML para prevenir XSS
+    function escapeHtml(str) {
+      if(!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Copia texto para a área de transferência e avisa
+    function copiar(texto, msg) {
+      const ok = () => Toast(msg || 'Copiado!', 'sucesso');
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = texto;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok2 = false;
+        try { ok2 = document.execCommand('copy'); } catch(e) { ok2 = false; }
+        document.body.removeChild(ta);
+        ok2 ? ok() : Toast('Não foi possível copiar', 'error');
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(ok).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    // Badge CSS class baseado no status
+    function badgeClass(status) {
+      switch(status) {
+        case 'novo': return 'badge-novo';
+        case 'qualificado': return 'badge-qualificado';
+        case 'followup_pronto': return 'badge-followup';
+        case 'agendado': return 'badge-agendado';
+        case 'perdido': return 'badge-perdido';
+        default: return '';
+      }
+    }
+
+    // Renderiza a tabela de leads
+    function renderLeadsTable() {
+      const tbody = document.getElementById('leads-table');
+      if(!tbody) return;
+      const busca = (document.getElementById('lead-busca')?.value || '').toLowerCase();
+      const filtro = document.getElementById('lead-filtro-status')?.value || '';
+      const filtered = LEADS_DATA
+        .filter(l => !busca || l.nome.toLowerCase().includes(busca) || l.tel.includes(busca) || (l.empresa||'').toLowerCase().includes(busca))
+        .filter(l => !filtro || l.status === filtro);
+      if(filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:24px;">Nenhum lead encontrado</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(l => `
+        <tr class="lead-row" data-id="${l.id}">
+          <td class="font-medium text-white">${escapeHtml(l.nome)}</td>
+          <td>${escapeHtml(l.tel)}</td>
+          <td>${escapeHtml(l.empresa)}</td>
+          <td><span class="badge ${badgeClass(l.status)} text-sm">${statusLabels[l.status] || l.status}</span></td>
+          <td class="text-gray-300 text-xs">${escapeHtml(l.score)}</td>
+          <td>
+            <button class="btn btn-sm btn-tertiary" data-action="qualificar" data-id="${l.id}">Qualificar</button>
+            <button class="btn btn-sm btn-tertiary" data-action="mensagem" data-id="${l.id}">Msg</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    // Popula todos os selects de lead (atendimento, qualificar, mensagem,
+    // follow-up, agendar) — identificados pelo sufixo "-lead-id"
+    function populateLeadSelects() {
+      document.querySelectorAll('select[id$="-lead-id"]').forEach(sel => {
+        const currentVal = sel.value;
+        sel.innerHTML = '<option value="">Selecione um lead</option>' +
+          LEADS_DATA.map(l => `<option value="${l.id}">${escapeHtml(l.nome)} · ${escapeHtml(l.tel)}</option>`).join('');
+        if(currentVal) sel.value = currentVal;
+      });
+    }
+
+                    // carrega leads do módulo ativo e atualiza tabela, selects, stats e kanban
+    async function loadLeads() {
+      // Get active module, fallback to 'odontologia'
+      let modulo = 'odontologia';
+      const modEl = document.getElementById('modulo-ativo');
+      if(modEl) modulo = (modEl.textContent || '').trim() || 'odontologia';
+
+      try {
+        const token = localStorage.getItem("user_token");
+        const headers = { 'cache': 'no-store' };
+        if (token) headers['X-User-Token'] = token;
+        const response = await fetch('/api/leads?modulo=' + encodeURIComponent(modulo), { headers: headers });
+        const data = await response.json();
+        // Always ensure LEADS_DATA is defined, even if response is unexpected
+        LEADS_DATA = (data && data.leads) ? (data.leads || []).map(l => ({
+          id: l.id, nome: l.nome, tel: l.telefone || '', empresa: l.empresa || '',
+          status: l.status || 'novo', score: faixaLabel(l.faixa), modulo: l.modulo || modulo
+        })) : (LEADS_DATA || []);
+      } catch(e) {
+        console.error('Erro ao carregar leads:', e);
+        // Ensure LEADS_DATA exists even on error
+        LEADS_DATA = LEADS_DATA || [];
+      }
+      // Always try to render, but handle empty/undefined data gracefully
+      renderLeadsTable(); populateLeadSelects(); updateStats();
+      if(!document.getElementById('kanban-section').classList.contains('hidden')) renderKanban();
+    }async function updateStats() {
+      const modulo = document.getElementById('modulo-ativo').textContent.trim();
+      try {
+        const r = await fetch(`/api/painel?modulo=${encodeURIComponent(modulo)}`).then(x => x.json());
+        const el = document.getElementById('totais');
+        if(el && typeof r.totais === 'number') el.textContent = r.totais;
+        const fu = document.getElementById('followups-hoje');
+        if(fu && typeof r.followups_hoje === 'number') fu.textContent = r.followups_hoje;
+      } catch(e) {}
+      const mc = document.getElementById('modulos-count');
+      if(mc) {
+        try {
+          const m = await fetch('/api/modulos').then(x => x.json());
+          mc.textContent = (m.ativos || []).length;
+        } catch(e) {}
+      }
+    }
+
+    function renderKanban() {
+      const board = document.getElementById('kanban-board');
+      const busca = (document.getElementById('lead-busca').value || '').toLowerCase();
+      const filtro = document.getElementById('lead-filtro-status').value;
+      board.innerHTML = KANBAN_COLS.map(col => {
+        const items = LEADS_DATA.filter(l => l.status === col.key)
+          .filter(l => !busca || l.nome.toLowerCase().includes(busca) || l.tel.includes(busca) || (l.empresa||'').toLowerCase().includes(busca))
+          .filter(l => !filtro || l.status === filtro);
+        const cards = items.length ? items.map(l => `
+          <div class="kanban-card" draggable="true" data-id="${l.id}">
+            <div class="kc-name">${l.nome}</div>
+            <div class="kc-meta">${l.tel}${l.empresa ? ' · ' + l.empresa : ''}</div>
+            ${l.score ? `<div class="kc-meta"><span class="kanban-dot dot-${l.status}"></span>${l.score}</div>` : ''}
+            <div class="kc-actions">
+              <button data-action="qualificar" data-id="${l.id}">Qualificar</button>
+              <button data-action="mensagem" data-id="${l.id}">Msg</button>
+            </div>
+          </div>`).join('') : '<div class="kanban-empty">Nenhum lead</div>';
+        return `<div class="kanban-col" data-status="${col.key}">
+          <div class="kanban-col-header"><h4>${col.label}</h4><span class="kanban-count">${items.length}</span></div>
+          <div class="kanban-col-body">${cards}</div>
+        </div>`;
+      }).join('');
+      setupDnD();
+    }
+
+    function setupDnD() {
+      let dragId = null;
+      document.querySelectorAll('.kanban-card').forEach(card => {
+        card.addEventListener('dragstart', e => {
+          dragId = card.dataset.id;
+          card.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragend', () => card.classList.remove('dragging'));
+      });
+      document.querySelectorAll('.kanban-col').forEach(col => {
+        col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drop-target'); });
+        col.addEventListener('dragleave', () => col.classList.remove('drop-target'));
+        col.addEventListener('drop', async e => {
+          e.preventDefault();
+          col.classList.remove('drop-target');
+          if(!dragId) return;
+          const novoStatus = col.dataset.status;
+          const lead = LEADS_DATA.find(l => l.id === +dragId);
+          if(lead && lead.status !== novoStatus) {
+            lead.status = novoStatus;
+            try {
+              await fetch(`/api/status/${dragId}`, {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ status: novoStatus })
+              });
+            } catch(err) {}
+            Toast(`${lead.nome} → ${novoStatus}`, 'sucesso');
+            renderKanban();
+            renderLeadsTable();
+          }
+        });
+      });
+    }
+
+    // Toggle tabela/kanban
+    document.getElementById('btn-kanban-view').addEventListener('click', () => {
+      document.getElementById('kanban-section').classList.remove('hidden');
+      document.getElementById('leads-table').closest('table').closest('section').classList.add('hidden');
+      document.getElementById('btn-kanban-view').classList.add('active-view');
+      document.getElementById('btn-table-view').classList.remove('active-view');
+      renderKanban();
+    });
+    document.getElementById('btn-table-view').addEventListener('click', () => {
+      document.getElementById('kanban-section').classList.add('hidden');
+      document.getElementById('leads-table').closest('table').closest('section').classList.remove('hidden');
+      document.getElementById('btn-table-view').classList.add('active-view');
+      document.getElementById('btn-kanban-view').classList.remove('active-view');
+    });
+    document.getElementById('lead-busca').addEventListener('input', () => {
+      renderLeadsTable();
+      if(!document.getElementById('kanban-section').classList.contains('hidden')) renderKanban();
+    });
+    document.getElementById('lead-filtro-status').addEventListener('change', () => {
+      renderLeadsTable();
+      if(!document.getElementById('kanban-section').classList.contains('hidden')) renderKanban();
+    });
+
+    // ============ IMPORTAR CSV (no módulo ativo) ============
+    document.getElementById('lead-importar').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.csv,text/csv,text/plain';
+      input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if(!file) return;
+        const texto = await file.text();
+        const modulo = document.getElementById('modulo-ativo').textContent.trim();
+        try {
+          const r = await fetch('/api/importar', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ csv: texto, modulo })
+          }).then(x => x.json());
+          if(r.erro) Toast(r.erro, 'error');
+          else {
+            Toast(`Importados ${r.inseridos} lead(s) em ${modulo}${r.erros.length ? ' · ' + r.erros.length + ' erro(s)' : ''}`, r.erros.length ? 'aviso' : 'sucesso');
+            loadLeads();
+          }
+        } catch(e) { Toast('Erro ao importar arquivo', 'error'); }
+      };
+      input.click();
+    });
+
+    // Toast
+    window.Toast = (msg, type='info')=>{
+      const notif = document.createElement('div');
+      const cls = type==='error'?'bg-orange-500 text-white':type==='sucesso'?'bg-green-600 text-white':type==='aviso'?'bg-amber-600 text-white':'bg-cyan-500 text-white';
+      notif.className = `fixed top-4 right-4 px-4 py-2 rounded-md text-sm font-medium ${cls} transition-all duration-300 opacity-0`;
+      notif.textContent = msg;
+      document.body.appendChild(notif);
+      requestAnimationFrame(()=>{ notif.style.opacity='1'; });
+      setTimeout(()=>{ notif.style.opacity='0'; setTimeout(()=>{ document.body.removeChild(notif); }, 300); }, 2500);
+    }
+
+    // ============ CONEXÃO WHATSAPP (Evolution API local) ============
+    let WA_POLL = null;
+    const WA_ESTADOS = {
+      open: 'Conectado', connected: 'Conectado',
+      connecting: 'Conectando…', qrcode: 'Gerando QR…', pending: 'Aguardando',
+      close: 'Desconectado', closed: 'Desconectado', disconnect: 'Desconectado',
+      nao_criada: 'Não criada', desconhecido: '—'
+    };
+    const waAberto = e => e === 'open' || e === 'connected';
+    const waConectando = e => e === 'connecting' || e === 'qrcode' || e === 'pending';
+
+    async function loadConexao() {
+      try {
+        const r = await fetch('/api/whatsapp/status').then(x => x.json());
+        const apiEl = document.getElementById('wa-api-status');
+        apiEl.textContent = r.api_online ? 'Online' : 'Offline';
+        apiEl.style.color = r.api_online ? 'var(--success-green)' : 'var(--error-red)';
+        document.getElementById('wa-versao').textContent = r.versao ? '· v' + r.versao : '';
+        document.getElementById('wa-nome-instancia').textContent = r.instancia || '';
+        const el = document.getElementById('wa-estado');
+        el.textContent = WA_ESTADOS[r.estado] || r.estado || '—';
+        el.style.color = waAberto(r.estado) ? 'var(--success-green)'
+          : waConectando(r.estado) ? 'var(--accent-orange)'
+          : 'var(--error-red)';
+        document.getElementById('wa-numero').textContent = r.numero || '—';
+        document.getElementById('wa-perfil').textContent = r.perfil || '—';
+        document.getElementById('wa-aviso').textContent = r.erro_api || r.erro_instancia || '';
+        if (waAberto(r.estado)) { waMostrarQr('', true); waPararPoll(); }
+        else if (waConectando(r.estado)) waIniciarPoll();
+      } catch (e) {
+        document.getElementById('wa-aviso').textContent = 'Erro ao consultar status: ' + e;
+      }
+    }
+
+    function waMostrarQr(base64, conectado) {
+      const box = document.getElementById('wa-qrcode-box');
+      const inst = document.getElementById('wa-instrucoes');
+      if (conectado) {
+        box.innerHTML = '<span style="color:var(--success-green); font-weight:600;">✔ WhatsApp conectado — pronto para atender os leads.</span>';
+        inst.style.display = 'none';
+      } else if (base64) {
+        box.innerHTML = `<img src="${base64}" alt="QR Code WhatsApp" style="width:280px; max-width:100%; border:1px solid var(--border); border-radius:12px; padding:8px; background:#fff;">`;
+        inst.style.display = 'block';
+      } else {
+        box.textContent = 'Clique em “Gerar QR Code” para conectar o WhatsApp.';
+        inst.style.display = 'none';
+      }
+    }
+
+    function waIniciarPoll() {
+      if (WA_POLL) return;
+      WA_POLL = setInterval(async () => {
+        try {
+          const r = await fetch('/api/whatsapp/qr').then(x => x.json());
+          if (waAberto(r.estado)) {
+            waPararPoll();
+            Toast('WhatsApp conectado!', 'sucesso');
+            loadConexao();
+            return;
+          }
+          if (r.qr) waMostrarQr(r.qr, false);
+        } catch (e) { /* tenta de novo no próximo tick */ }
+      }, 3000);
+    }
+    function waPararPoll() { if (WA_POLL) { clearInterval(WA_POLL); WA_POLL = null; } }
+
+    document.getElementById('wa-btn-conectar').addEventListener('click', async () => {
+      const btn = document.getElementById('wa-btn-conectar');
+      btn.disabled = true; btn.textContent = 'Conectando…';
+      try {
+        const r = await fetch('/api/whatsapp/conectar', { method: 'POST' }).then(x => x.json());
+        if (r.erro || r.error) { Toast(r.erro || r.error, 'error'); return; }
+        if (waAberto(r.estado)) { Toast('Já está conectado.', 'sucesso'); loadConexao(); return; }
+        if (r.qr) {
+          waMostrarQr(r.qr, false);
+          Toast('QR gerado — escaneie no celular', 'sucesso');
+          waIniciarPoll();
+        } else {
+          Toast('Não veio QR. Confira o aviso acima.', 'aviso');
+        }
+        loadConexao();
+      } catch (e) { Toast('Erro ao conectar: ' + e, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Gerar QR Code'; }
+    });
+
+    document.getElementById('wa-btn-desconectar').addEventListener('click', async () => {
+      if (!confirm('Desconectar o WhatsApp? O atendimento automático para até reconectar.')) return;
+      try {
+        await fetch('/api/whatsapp/desconectar', { method: 'POST' }).then(x => x.json());
+        waPararPoll();
+        waMostrarQr('', false);
+        Toast('Desconectado.', 'sucesso');
+        loadConexao();
+      } catch (e) { Toast('Erro ao desconectar', 'error'); }
+    });
+
+    document.getElementById('wa-btn-atualizar').addEventListener('click', loadConexao);
+
+    // ============ DISCADOR (PABX) ============
+    let DC_POLL = null;
+    let DC_PABX_ATIVO = null;
+    let DC_SEQ = 0;
+    const DC_STATUS = {
+      na_fila: 'Na fila', discando: 'Discando', tocando: 'Tocando',
+      atendida: 'Atendida', sem_resposta: 'Sem resposta', ocupado: 'Ocupado',
+      falhou: 'Falhou', concluida: 'Concluída', descartada: 'Descartada'
+    };
+    const DC_RESULTADO = {
+      qualificado: 'Qualificado', nao_qualificado: 'Não qualificado',
+      enviado_ia: 'Enviado p/ IA', enviado_manual: 'Enviado manual'
+    };
+    const dcCorStatus = s => ({
+      na_fila: 'var(--muted)', discando: 'var(--accent-orange)',
+      tocando: 'var(--accent-orange)', atendida: 'var(--success-green)',
+      sem_resposta: 'var(--muted)', ocupado: 'var(--accent-orange)',
+      falhou: 'var(--error-red)', concluida: 'var(--success-green)',
+      descartada: 'var(--muted)'
+    }[s] || 'var(--muted)');
+
+    async function loadDiscador() {
+      const seq = ++DC_SEQ;
+      let r;
+      try {
+        r = await fetch('/api/discador').then(x => x.json());
+      } catch (e) {
+        document.getElementById('dc-aviso').textContent = 'Erro ao consultar o discador: ' + e;
+        return;
+      }
+      if (r.erro) { document.getElementById('dc-aviso').textContent = r.erro; return; }
+      if (seq !== DC_SEQ) return;  // outra requisição mais nova assumiu
+
+      DC_PABX_ATIVO = r.pabx_ativo || null;
+
+      // stats
+      const rs = r.resumo || {};
+      document.getElementById('dc-na-fila').textContent = rs.na_fila || 0;
+      document.getElementById('dc-andamento').textContent = rs.em_andamento || 0;
+      document.getElementById('dc-qualificadas').textContent = rs.qualificadas || 0;
+      document.getElementById('dc-enviadas').textContent = rs.enviadas || 0;
+      document.getElementById('dc-falharam').textContent = rs.falharam || 0;
+
+      // aviso do PABX
+      const av = document.getElementById('dc-aviso');
+      if (!DC_PABX_ATIVO) {
+        av.textContent = 'Nenhuma empresa PABX ativa — cadastre/ative uma para discar.';
+        av.style.color = 'var(--accent-orange)';
+      } else if (rs.falharam > 0) {
+        av.textContent = `${rs.falharam} ligação(ões) falharam — veja o histórico.`;
+        av.style.color = 'var(--error-red)';
+      } else {
+        av.textContent = `PABX ativa: ${DC_PABX_ATIVO.nome} · fila ${rs.na_fila || 0} · em ligação ${rs.em_andamento || 0}`;
+        av.style.color = 'var(--success-green)';
+      }
+
+      // select de módulos
+      try {
+        const mods = await fetch('/api/modulos').then(x => x.json());
+        const sel = document.getElementById('dc-modulo');
+        const atual = sel.value;
+        sel.innerHTML = (mods.ativos || []).map(m =>
+          `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+        if (atual && (mods.ativos || []).includes(atual)) sel.value = atual;
+        else if ((mods.ativos || []).includes(mods.ativo)) sel.value = mods.ativo;
+      } catch (e) { /* mantém o select como está */ }
+      if (seq !== DC_SEQ) return;
+
+      dcRenderPabx(r);
+      dcRenderFila(r);
+      dcRenderHist(r);
+    }
+
+    function dcRenderPabx(r) {
+      const ativo = r.pabx_ativo;
+      const lista = document.getElementById('px-lista');
+      const pabx = r.pabx || [];
+      if (!pabx.length) {
+        lista.innerHTML = '<span class="text-muted">Nenhuma empresa PABX cadastrada ainda.</span>';
+        return;
+      }
+      lista.innerHTML = pabx.map(p => `
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 10px; border:1px solid ${p.ativo ? 'var(--success-green)' : 'var(--border)'}; border-radius:8px; margin-bottom:6px;">
+          <b>${escapeHtml(p.nome)}</b>
+          <span class="text-muted">${p.tipo === 'demo' ? 'Demo (simulador)' : 'API HTTP'}</span>
+          ${p.url ? `<span class="text-muted">${escapeHtml(p.url)}</span>` : ''}
+          ${p.numero_origem ? `<span class="text-muted">origem ${escapeHtml(p.numero_origem)}</span>` : ''}
+          ${p.ativo ? '<span style="color:var(--success-green); font-weight:600;">● ativa</span>' : ''}
+          <span style="flex:1"></span>
+          ${p.ativo ? '' : `<button class="btn btn-tertiary" data-px-ativar="${p.id}">Ativar</button>`}
+          <button class="btn btn-tertiary" data-px-remover="${p.id}">Remover</button>
+        </div>`).join('');
+    }
+
+    function dcRenderFila(r) {
+      const fila = r.fila || [];
+      const vazio = document.getElementById('dc-fila-vazia');
+      const box = document.getElementById('dc-fila-box');
+      vazio.style.display = fila.length ? 'none' : 'block';
+      box.style.display = fila.length ? 'block' : 'none';
+      if (!fila.length) { document.getElementById('dc-fila-table').innerHTML = ''; return; }
+
+      document.getElementById('dc-fila-table').innerHTML = fila.map(g => {
+        const qualificado = !!g.resultado && g.resultado !== '';
+        const podeQualificar = g.status === 'atendida' && !qualificado;
+        const podeEnviar = qualificado && g.status !== 'concluida';
+        const botoes = [];
+        if (podeQualificar) botoes.push(`<button class="btn btn-primary" data-dc-qualificar="${g.id}">Qualificar</button>`);
+        if (podeEnviar) {
+          botoes.push(`<button class="btn btn-primary" data-dc-enviar="${g.id}" data-destino="ia">Enviar p/ IA</button>`);
+          botoes.push(`<button class="btn btn-secondary" data-dc-enviar="${g.id}" data-destino="manual">Enviar manual</button>`);
+        }
+        if (g.status === 'na_fila') botoes.push(`<button class="btn btn-tertiary" data-dc-descartar="${g.id}">Descartar</button>`);
+        if (g.status === 'atendida' && !qualificado && !g.automatico)
+          botoes.push('<span class="text-muted text-xs">aguardando operador…</span>');
+        return `
+          <tr>
+            <td><b>${escapeHtml(g.nome || '')}</b></td>
+            <td>${escapeHtml(g.telefone || '')}</td>
+            <td><span style="color:${dcCorStatus(g.status)}; font-weight:600;">${DC_STATUS[g.status] || g.status}</span></td>
+            <td>${DC_RESULTADO[g.resultado] || '—'}</td>
+            <td>${(g.score || g.faixa) ? (g.score || 0) + ' · ' + escapeHtml(g.faixa || '—') : '—'}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 10px;">${botoes.join('') || '—'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function dcRenderHist(r) {
+      const hist = r.ligacoes || [];
+      document.getElementById('dc-hist-vazia').style.display = hist.length ? 'none' : 'block';
+      document.getElementById('dc-hist-table').innerHTML = hist.map(g => {
+        const audio = g.audio ? `<a href="/voz/${escapeHtml(g.audio)}" target="_blank" class="text-xs">ouvir voz</a>` : '';
+        const msg = g.mensagem ? escapeHtml(g.mensagem.slice(0, 90)) + (g.mensagem.length > 90 ? '…' : '') : '—';
+        return `
+          <tr>
+            <td><b>${escapeHtml(g.nome || '')}</b><br><span class="text-muted text-xs">${escapeHtml(g.telefone || '')}</span></td>
+            <td><span style="color:${dcCorStatus(g.status)};">${DC_STATUS[g.status] || g.status}</span></td>
+            <td>${DC_RESULTADO[g.resultado] || '—'}</td>
+            <td>${(g.score || g.faixa) ? (g.score || 0) + ' · ' + escapeHtml(g.faixa || '—') : '—'}</td>
+            <td>${g.destino === 'ia' ? 'IA' : g.destino === 'manual' ? 'Manual' : '—'}</td>
+            <td class="text-xs">${msg} ${audio}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // poll: só quando a aba está aberta
+    function dcIniciarPoll() {
+      loadDiscador();
+      if (DC_POLL) return;
+      DC_POLL = setInterval(loadDiscador, 3000);
+    }
+    function dcPararPoll() { if (DC_POLL) { clearInterval(DC_POLL); DC_POLL = null; } }
+
+    // cadastrar PABX
+    document.getElementById('px-salvar').addEventListener('click', async () => {
+      const nome = document.getElementById('px-nome').value.trim();
+      if (!nome) { Toast('Informe o nome da empresa PABX', 'aviso'); return; }
+      const btn = document.getElementById('px-salvar');
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/pabx', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome,
+            tipo: document.getElementById('px-tipo').value,
+            url: document.getElementById('px-url').value.trim(),
+            token: document.getElementById('px-token').value.trim(),
+            numero_origem: document.getElementById('px-origem').value.trim()
+          })
+        }).then(x => x.json());
+        if (r.erro) { Toast(r.erro, 'error'); return; }
+        Toast(`PABX "${nome}" cadastrada`, 'sucesso');
+        ['px-nome', 'px-url', 'px-token', 'px-origem'].forEach(id => document.getElementById(id).value = '');
+        loadDiscador();
+      } catch (e) { Toast('Erro ao cadastrar PABX', 'error'); }
+      finally { btn.disabled = false; }
+    });
+
+    // ativar / remover PABX (delegação — a lista é re-renderizada)
+    document.getElementById('px-lista').addEventListener('click', async (ev) => {
+      const ativar = ev.target.closest('[data-px-ativar]');
+      const remover = ev.target.closest('[data-px-remover]');
+      if (!ativar && !remover) return;
+      const id = (ativar || remover).dataset.pxAtivar || (ativar || remover).dataset.pxRemover;
+      try {
+        if (remover) {
+          if (!confirm('Remover esta empresa PABX?')) return;
+          await fetch('/api/pabx/remover', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+          }).then(x => x.json());
+          Toast('PABX removida', 'sucesso');
+        } else {
+          await fetch('/api/pabx/ativar', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+          }).then(x => x.json());
+          Toast('PABX ativada — ela vai discar', 'sucesso');
+        }
+        loadDiscador();
+      } catch (e) { Toast('Erro na operação', 'error'); }
+    });
+
+    // iniciar / parar campanha
+    document.getElementById('dc-iniciar').addEventListener('click', async () => {
+      if (!DC_PABX_ATIVO) { Toast('Cadastre e ative uma empresa PABX primeiro', 'aviso'); return; }
+      const btn = document.getElementById('dc-iniciar');
+      btn.disabled = true; btn.textContent = 'Montando fila…';
+      try {
+        const r = await fetch('/api/discador/iniciar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            modulo: document.getElementById('dc-modulo').value,
+            status: document.getElementById('dc-status').value,
+            faixa: document.getElementById('dc-faixa').value,
+            limite: parseInt(document.getElementById('dc-limite').value || '20', 10),
+            destino: document.getElementById('dc-destino').value,
+            com_voz: document.getElementById('dc-voz').checked,
+            automatico: document.getElementById('dc-auto').checked,
+            pabx_id: DC_PABX_ATIVO.id
+          })
+        }).then(x => x.json());
+        if (r.erro) { Toast(r.erro, 'error'); return; }
+        Toast(`${r.inseridos} lead(s) na fila de discagem`, 'sucesso');
+        loadDiscador();
+      } catch (e) { Toast('Erro ao iniciar campanha', 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Iniciar discagem'; }
+    });
+
+    document.getElementById('dc-parar').addEventListener('click', async () => {
+      if (!confirm('Parar a campanha? As ligações na fila serão canceladas.')) return;
+      try {
+        await fetch('/api/discador/parar', { method: 'POST' }).then(x => x.json());
+        Toast('Campanha parada', 'sucesso');
+        loadDiscador();
+      } catch (e) { Toast('Erro ao parar', 'error'); }
+    });
+
+    // ações por ligação (delegação — a tabela é re-renderizada)
+    document.getElementById('dc-fila-table').addEventListener('click', async (ev) => {
+      const q = ev.target.closest('[data-dc-qualificar]');
+      const s = ev.target.closest('[data-dc-enviar]');
+      const d = ev.target.closest('[data-dc-descartar]');
+      if (!q && !s && !d) return;
+      const alvo = q || s || d;
+      alvo.disabled = true;
+      try {
+        if (q) {
+          Toast('Qualificando com a IA…', 'info');
+          const r = await fetch('/api/discador/qualificar', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ligacao_id: q.dataset.dcQualificar })
+          }).then(x => x.json());
+          if (r.erro) { Toast(r.erro, 'error'); return; }
+          Toast(`Qualificado: ${r.faixa || '—'} (${r.score || 0} pts)`, r.faixa === 'quente' ? 'sucesso' : 'info');
+        } else if (s) {
+          const r = await fetch('/api/discador/atendimento', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ligacao_id: s.dataset.dcEnviar,
+              destino: s.dataset.destino,
+              com_voz: document.getElementById('dc-voz').checked
+            })
+          }).then(x => x.json());
+          if (r.erro) { Toast(r.erro, 'error'); return; }
+          Toast(s.dataset.destino === 'ia' ? 'Enviado p/ atendimento da IA' : 'Enviado p/ atendimento manual', 'sucesso');
+        } else if (d) {
+          await fetch('/api/discador/descartar', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ligacao_id: d.dataset.dcDescartar })
+          }).then(x => x.json());
+          Toast('Ligação descartada', 'sucesso');
+        }
+        loadDiscador();
+      } catch (e) { Toast('Erro na operação', 'error'); }
+      finally { alvo.disabled = false; }
+    });
+
+    // Importar leads via CSV
+    document.getElementById('dc-csv-import-btn').addEventListener('click', async () => {
+      const file = document.getElementById('dc-csv-import').files[0];
+      if (!file) { Toast('Selecione um arquivo CSV', 'aviso'); return; }
+      const btn = document.getElementById('dc-csv-import-btn');
+      btn.disabled = true; btn.textContent = 'Importando…';
+      try {
+        const text = await file.text();
+        const r = await fetch('/api/importar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ csv: text, modulo: document.getElementById('dc-modulo').value || 'odontologia' })
+        }).then(x => x.json());
+        if (r.erro) { Toast(r.erro, 'error'); return; }
+        Toast('Importados ' + r.inseridos + ' lead(s) - pulados: ' + r.pulados, 'sucesso');
+        loadDiscador();
+      } catch (e) { Toast('Erro ao importar CSV', 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Importar'; }
+    });
+  </script>
+</body>
+</html>

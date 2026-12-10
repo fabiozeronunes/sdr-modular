@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SDR Modular — Odontologia</title>
+  
+  <!-- Theme toggle persistente em localStorage (aguarda o body existir) -->
+  <script>
+    (function(){
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const key = 'sdr-dark-mode';
+      const enable = () => { document.body.classList.add('dark-mode'); document.documentElement.setAttribute('data-theme','dark'); };
+      const disable = () => { document.body.classList.remove('dark-mode'); document.documentElement.setAttribute('data-theme','light'); };
+      const load = () => {
+        const saved = localStorage.getItem(key);
+        if(saved === '1') enable();
+        else if(prefersDark && !saved) enable();
+        else disable();
+      };
+      const init = () => {
+        load();
+        const toggle = document.getElementById('dark-mode-toggle');
+        if(!toggle) return;
+        toggle.addEventListener('click', ()=>{
+          if(document.body.classList.contains('dark-mode')) {
+            disable(); localStorage.setItem(key, '0');
+          } else {
+            enable(); localStorage.setItem(key, '1');
+          }
+        });
+      };
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Variables - CRM 21Go palette */
+    /* ===== TEMA CLARO (padrão) ===== */
+    :root {
+      --bg-dark: #F4F6FB;
+      --bg-panel: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-surface: #F1F4F9;
+      --fg-primary: #0F172A;
+      --fg-secondary: #334155;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent-orange: #F2911D;
+      --accent-cyan: #1FA99B;
+      --error-red: #DC2626;
+      --success-green: #16A34A;
+    }
+
+    /* ===== TEMA ESCURO ===== */
+    .dark-mode {
+      --bg-dark: #0F172A;
+      --bg-panel: #1E293B;
+      --bg-card: #0D1320;
+      --bg-surface: #1E293B;
+      --fg-primary: #F8FAFC;
+      --fg-secondary: #CBD5E1;
+      --muted: #64748B;
+      --border: #334155;
+      --accent-orange: #F2911D;
+      --accent-cyan: #1FA99B;
+      --error-red: #DC2626;
+      --success-green: #16A34A;
+    }
+
+    /* ===== BASE ===== */
+    * { box-sizing: border; }
+    body { 
+      font-family: 'Outfit', 'system-ui', sans-serif; 
+      margin: 0; 
+      background-color: var(--bg-dark); 
+      color: var(--fg-primary); 
+    }
+    dark-mode body { background-color: var(--bg-dark); color: var(--fg-primary); }
+
+    /* ===== HEADER ===== */
+    header { 
+      border-bottom: 1px solid var(--border); 
+      padding: 12px 0; 
+    }
+    .header-container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      display: flex; 
+      flex-wrap: wrap; 
+      justify-content: space-between; 
+      align-items: center; 
+    }
+    .sdr-title { 
+      font-size: 1.5rem; 
+      font-weight: 700; 
+      color: var(--fg-primary); 
+      text-decoration: none; 
+    }
+    .module-tabs { 
+      display: flex; 
+      gap: 8px; 
+      background: var(--bg-panel); 
+      border: 1px solid var(--border); 
+      border-radius: 999px; 
+      padding: 4px; 
+    }
+    .module-tab { 
+      padding: 8px 16px; 
+      border: 0; 
+      border-radius: 999px; 
+      background: transparent; 
+      color: var(--fg-secondary); 
+      font-size: 0.8rem; 
+      font-weight: 600; 
+      cursor: pointer; 
+      font-family: 'Outfit', 'system-ui', sans-serif; 
+      transition: all 0.2s; 
+    }
+    .module-tab:hover { background: var(--bg-surface); color: var(--fg-primary); }
+    .module-tab.active { background: var(--accent-orange); color: #fff; }
+
+    /* ===== LOGIN FORM ===== */
+    .login-area { 
+      display: flex; 
+      align-items: center; 
+      gap: 12px; 
+    }
+    .login-btn { 
+      background: var(--bg-panel); 
+      border: 1px solid var(--border); 
+      border-radius: 20px; 
+      padding: 6px 16px; 
+      font-size: 0.75rem; 
+      font-weight: 600; 
+      cursor: pointer; 
+      color: var(--fg-secondary); 
+      transition: all 0.2s; 
+    }
+    .login-btn:hover { background: var(--accent-orange); color: #fff; }
+    .login-btn:focus { outline: 2px solid var(--accent-orange); outline-offset: 2px; }
+
+    .login-form { 
+      display: none; 
+      align-items: center; 
+      gap: 8px; 
+      background: var(--bg-panel); 
+      border: 1px solid var(--border); 
+      border-radius: 20px; 
+      padding: 6px 12px; 
+      min-width: 150px; 
+    }
+    .login-form.visible { display: flex; }
+    .login-form input { 
+      background: transparent; 
+      border: 0; 
+      font-size: 0.75rem; 
+      color: var(--fg-secondary); 
+      min-width: 80px; 
+    }
+    .login-form input:focus { outline: none; }
+    .login-form small { 
+      color: var(--muted); 
+      font-size: 0.65rem; 
+    }
+    .login-status { 
+      color: var(--accent-cyan); 
+      font-size: 0.75rem; 
+      min-width: 80px; 
+    }
+
+    /* Modal de login centralizado */
+    .login-modal { 
+      position: fixed; 
+      top: 0; left: 0; right: 0; bottom: 0; 
+      background: rgba(0,0,0,0.5); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      z-index: 1000; 
+      opacity: 0; 
+      visibility: hidden; 
+      transition: opacity 0.3s, visibility 0.3s; 
+    }
+    .login-modal.active { 
+      opacity: 1; 
+      visibility: visible; 
+    }
+    .login-modal .login-box { 
+      background: var(--bg-panel); 
+      border: 1px solid var(--border); 
+      border-radius: 20px; 
+      padding: 40px 32px; 
+      width: 320px; 
+      max-width: 90%; 
+      text-align: center; 
+      animation: scaleIn 0.3s ease-out; 
+    }
+    @keyframes scaleIn { 
+      from { transform: scale(0.8); opacity: 0; } 
+      to { transform: scale(1); opacity: 1; } 
+    }
+    .login-modal .login-box h3 { 
+      margin: 0 0 24px 0; 
+      font-size: 1.5rem; 
+      color: var(--fg-primary); 
+      margin-bottom: 24px; 
+    }
+    .login-modal .login-box input { 
+      width: 100%; 
+      background: transparent; 
+      border: 1px solid var(--border); 
+      padding: 12px 16px; 
+      margin: 8px 0; 
+      border-radius: 10px; 
+      font-size: 0.9rem; 
+      color: var(--fg-primary); 
+      font-family: 'Outfit', 'system-ui', sans-serif; 
+      transition: border-color 0.2s; 
+    }
+    .login-modal .login-box input:focus { 
+      outline: none; 
+      border-color: var(--accent-orange); 
+    }
+    .login-modal .login-box input::placeholder { 
+      color: var(--muted); 
+    }
+    .login-modal .login-box .btn { 
+      width: 100%; 
+      margin-top: 20px; 
+    }
+    .login-modal .login-box .links { 
+      margin-top: 16px; 
+      font-size: 0.75rem; 
+      color: var(--muted); 
+    }
+    .login-modal .login-box .links a { 
+      color: var(--accent-orange); 
+      text-decoration: underline; 
+      cursor: pointer; 
+    }
+    .login-modal .login-box .close { 
+      position: absolute; 
+      top: 12px; right: 12px; 
+      width: 24px; height: 24px; 
+      background: transparent; 
+      border: 0; 
+      color: var(--muted); 
+      font-size: 1.2rem; 
+      cursor: pointer; 
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    main { 
+      max-width: 1200px; 
+      margin: 24px auto; 
+      padding: 0 16px; 
+    }
+
+    /* ===== TAB/ MODULO SYSTEM ===== */
+    .module-content { display: none; }
+    .module-content.active { display: block; }
+
+    /* ===== TABLES ===== */
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { padding: 10px; border: 1px solid var(--border); text-align: left; }
+    th { background: var(--bg-panel); }
+    tr:hover { background: var(--bg-surface); }
+
+    /* ===== BUTTONS ===== */
+    .btn { 
+      display: inline-block; 
+      padding: 6px 12px; 
+      background: var(--accent-orange); 
+      color: #fff; 
+      border: 0; 
+      border-radius: 6px; 
+      font-size: 0.75rem; 
+      font-weight: 600; 
+      cursor: pointer; 
+      white-space: nowrap; 
+    }
+    .btn-secondary { 
+      background: var(--bg-panel); 
+      color: var(--fg-secondary); 
+      border: 1px solid var(--border); 
+    }
+    .btn-secondary:hover { background: var(--accent-orange); color: #fff; }
+    .btn-primary { background: var(--accent-cyan); color: #0F172A; }
+    .btn-success { background: var(--success-green); color: #fff; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .module-tab { padding: 6px 10px; font-size: 0.7rem; }
+      .login-btn { padding: 4px 10px; font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========= HEADER (módulos no topo) ========= -->
+  <header id="main" class="border-b border-border">
+    <div class="header-container">
+      <a href="#" class="sdr-title">SDR Modular</a>
+      
+      <!-- Módulos (apenas UM conjunto) -->
+      <div class="module-tabs" role="tablist" aria-label="Selecionar módulo">
+        <button class="module-tab active" data-module="odontologia" onclick="setModule('odontologia')">Odontologia</button>
+        <button class="module-tab" data-module="consorcio" onclick="setModule('consorcio')">Consórcio</button>
+      </div>
+      <span id="modulo-ativo" class="text-xs text-muted uppercase">odontologia</span>
+      
+      <!-- Área de Login -->
+      <div class="login-area">
+        <button id="login-btn" class="login-btn" onclick="showLoginForm()">Login</button>
+        
+        <!-- Modal de Login Centralizado -->
+        <div id="login-modal" class="login-modal" onclick="this.parentNode.removeChild(this)">
+          <div class="login-box" onclick="event.stopPropagation()">
+            <span class="close" onclick="event.stopPropagation()">&times;</span>
+            <h3>Login</h3>
+            <input type="text" id="modal-username" placeholder="Usuário" required />
+            <input type="password" id="modal-password" placeholder="Senha" required />
+            <button class="btn btn-primary" onclick="handleModalLogin()">Entrar</button>
+            <div class="links">
+              <a href="#">Esqueci minha senha</a>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Formulário antigo (para compatibilidade) -->
+        <div id="login-form-container" class="login-form hidden">
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <input type="text" id="login-username" name="username" placeholder="Usuário" required />
+            <input type="password" id="login-password" name="password" placeholder="Senha" required />
+            <button type="submit" class="btn btn-primary">Entrar</button>
+            <a href="#" id="forgot-password" class="text-xs text-primary underline">Esqueci minha senha</a>
+          </form>
+        </div>
+        <div id="login-status" class="login-status hidden"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========= MAIN CONTENT ========= -->
+  <main class="max-w-7xl mx-auto p-4">
+    <!-- Conteúdo dos módulos será inserido via JavaScript -->
+    
+    <!-- Painel principal (Odontologia por padrão) -->
+    <section id="section-odontologia" class="module-content active">
+      <h2 class="mb-4">Painel Odontologia</h2>
+      <!-- Leads e demais conteúdo serão carregados aqui -->
+    </section>
+    
+    <!-- Consórcio (oculto por padrão) -->
+    <section id="section-consorcio" class="module-content">
+      <h2 class="mb-4">Painel Consórcio</h2>
+    </section>
+  </main>
+
+  <!-- ========= JavaScript ========= -->
+  <script>
+    // ===== Auth state management =====
+    let currentUser = null;
+    let isLoggedIn = false;
+
+    // Check authentication status
+    async function checkAuthStatus() {
+      try {
+        const token = localStorage.getItem("user_token");
+        const headers = {};
+        if (token) headers["X-User-Token"] = token;
+        const response = await fetch("/api/me", {
+          headers: headers
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.ok) {
+            currentUser = data.user;
+            isLoggedIn = true;
+            document.getElementById("login-container").classList.add("hidden");
+            document.getElementById("login-status").classList.remove("hidden");
+            document.getElementById("login-status").textContent = "Logado como: " + currentUser.username;
+            // After login, show leads
+            showLeadsTable();
+          } else {
+            isLoggedIn = false;
+            document.getElementById("login-container").classList.remove("hidden");
+          }
+        } else {
+          isLoggedIn = false;
+          document.getElementById("login-container").classList.remove("hidden");
+        }
+      } catch (err) {
+        console.error("Auth check failed:", err);
+        isLoggedIn = false;
+        document.getElementById("login-container").classList.remove("hidden");
+      }
+    }
+
+    // Show leads after login
+    async function showLeadsTable() {
+      try {
+        const token = localStorage.getItem("user_token");
+        const main = document.querySelector('main');
+        if (!token || !main) return;
+        
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers["X-User-Token"] = token;
+        
+        const response = await fetch("/api/leads?modulo=odontologia", { headers });
+        const data = await response.json();
+        
+        if (data.leads !== undefined) {
+          renderLeads(data.leads, data.total);
+        } else {
+          main.innerHTML = `<p class="text-priority-error">Não foi possível carregar os leads. Tente novamente mais tarde.</p>`;
+        }
+      } catch (err) {
+        console.error("Error fetching leads after login:", err);
+        const main = document.querySelector('main');
+        if (main) {
+          main.innerHTML = `<p class="text-priority-error">Erro de conexão ao carregar leads.</p>`;
+        }
+      }
+    }
+
+    // Show login form (modal centralizado)
+    function showLoginForm() {
+      const modal = document.getElementById("login-modal");
+      modal.classList.add("active");
+      // Preencher campos se já houver um usuário salvo (opcional)
+      const savedUser = localStorage.getItem("last_user");
+      if (savedUser) {
+        const parts = savedUser.split("|");
+        if (parts[0]) document.getElementById("modal-username").value = parts[0];
+        if (parts[1]) document.getElementById("modal-password").value = parts[1];
+      }
+    }
+
+    // Fechar modal de login
+    function closeLoginModal() {
+      const modal = document.getElementById("login-modal");
+      modal.classList.remove("active");
+    }
+
+    // Handle modal login form submit
+    function handleModalLogin() {
+      const username = document.getElementById("modal-username").value;
+      const password = document.getElementById("modal-password").value;
+      
+      fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok && data.token) {
+          localStorage.setItem("user_token", data.token);
+          localStorage.setItem("last_user", `${username}|${password}`);
+          closeLoginModal();
+          checkAuthStatus();
+          setModule('odontologia');
+        } else {
+          const statusDiv = document.getElementById("login-status");
+          statusDiv.textContent = data.erro || "Login falhou";
+          statusDiv.className = "login-status text-priority-error visible";
+        }
+      })
+      .catch(err => {
+        console.error("Login error:", err);
+        document.getElementById("login-status").textContent = "Erro de conexão";
+      });
+    }
+
+    // Handle login form submit
+    function handleLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById("login-username").value;
+      const password = document.getElementById("login-password").value;
+      
+      fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok && data.token) {
+          localStorage.setItem("user_token", data.token);
+          checkAuthStatus();
+        } else {
+          const statusDiv = document.getElementById("login-status");
+          statusDiv.textContent = data.erro || "Login falhou";
+          statusDiv.className = "login-status text-priority-error visible";
+        }
+      })
+      .catch(err => {
+        console.error("Login error:", err);
+        document.getElementById("login-status").textContent = "Erro de conexão";
+      });
+    }
+
+    // Handle forgot password
+    function handleForgotPassword(event) {
+      event.preventDefault();
+      const username = document.getElementById("login-username").value;
+      fetch("/api/password_reset_request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          alert(data.mensagem || "Solicitação de recuperação enviada");
+        } else {
+          alert(data.erro || "Usuário não encontrado");
+        }
+      })
+      .catch(err => {
+        console.error("Forgot password error:", err);
+        alert("Erro de conexão");
+      });
+    }
+
+    // Handle logout
+    async function handleLogout() {
+      if (!confirm("Tem certeza que deseja sair?")) return;
+      try {
+        await fetch("/api/logout", { method: "POST" });
+        localStorage.removeItem("user_token");
+        checkAuthStatus();
+      } catch (err) {
+        console.error("Logout error:", err);
+      }
+    }
+
+    // Set active module
+    function setModule(moduleName) {
+      // Update buttons
+      document.querySelectorAll('.module-tab').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.querySelector(`.module-tab[data-module="${moduleName}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+      
+      // Update text
+      document.getElementById("modulo-ativo").textContent = moduleName;
+      
+      // Show/hide sections
+      document.querySelectorAll('.module-content').forEach(s => s.classList.remove('active'));
+      const section = document.getElementById(`section-${moduleName}`);
+      if (section) section.classList.add('active');
+      
+      // Fetch leads for this module
+      fetchLeads(moduleName);
+    }
+
+    // Fetch leads filtered by module and user role
+    async function fetchLeads(modulo) {
+      // Check if user is logged in
+      const token = localStorage.getItem("user_token");
+      if (!token) {
+        // Show login prompt instead of fetching leads
+        const main = document.querySelector('main');
+        if (main) {
+          main.innerHTML = `
+            <div class="alert alert-info">
+              <strong>Acesso Restrito</strong><br>
+              Faça login para ver os leads e funcionalidades completas.
+              <a href="#" onclick="showLoginForm()" class="text-primary underline">Login aqui</a>
+            </div>
+          `;
+        }
+        return;
+      }
+      
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers["X-User-Token"] = token;
+        
+        const response = await fetch(`/api/leads?modulo=${modulo}`, { headers });
+        const data = await response.json();
+        
+        if (data.leads !== undefined) {
+          renderLeads(data.leads, data.total);
+        } else {
+          console.error("Failed to fetch leads:", data);
+          const main = document.querySelector('main');
+          if (main) {
+            main.innerHTML = `<p class="text-priority-error">Não foi possível carregar os leads. Tente novamente mais tarde.</p>`;
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching leads:", err);
+        const main = document.querySelector('main');
+        if (main) {
+          main.innerHTML = `<p class="text-priority-error">Erro de conexão ao carregar leads.</p>`;
+        }
+      }
+    }
+
+    // Render leads table
+    function renderLeads(leads, total) {
+      const main = document.querySelector('main');
+      if (!main) return;
+      
+      let html = `
+        <div class="mb-4">
+          <span class="text-sm text-muted">Total: ${total} leads</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Telefone</th>
+              <th>Empresa</th>
+              <th>Status</th>
+              <th>Score</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      
+      leads.forEach((lead, idx) => {
+        const statusClass = lead.status === 'qualificado' ? 'text-success' : 'text-primary';
+        const scoreColor = lead.score >= 70 ? 'text-success' : lead.score >= 40 ? 'text-warning' : 'text-priority-error';
+        html += `
+          <tr>
+            <td>${lead.nome}</td>
+            <td>${lead.telefone}</td>
+            <td>${lead.empresa || '-'}</td>
+            <td><span class="${statusClass}">${lead.status}</span></td>
+            <td><span class="${scoreColor}">${lead.score || 0}</span></td>
+            <td>
+              <button class="btn btn-sm btn-primary" onclick="viewLead(${lead.id})">Ver</button>
+            </td>
+          </tr>
+        `;
+      });
+      
+      html += `          </tbody>
+        </table>
+      `;
+      
+      main.innerHTML = html;
+    }
+
+    // View lead details
+    function viewLead(leadId) {
+      fetch(`/api/leads/${leadId}`, {
+        headers: { "X-User-Token": localStorage.getItem("user_token") || "" }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          const lead = data.lead;
+          const statusClass = lead.status === 'qualificado' ? 'text-success' : 'text-primary';
+          alert(`
+            <strong>Lead ID:</strong> ${lead.id}<br>
+            <strong>Nome:</strong> ${lead.nome}<br>
+            <strong>Telefone:</strong> ${lead.telefone}<br>
+            <strong>E-mail:</strong> ${lead.email || '-'}<br>
+            <strong>Empresa:</strong> ${lead.empresa || '-'}<br>
+            <strong>Origem:</strong> ${lead.origem || '-'}<br>
+            <strong>Canal:</strong> ${lead.canal || '-'}<br>
+            <strong>Status:</strong> <span class="${statusClass}">${lead.status}</span><br>
+            <strong>Score:</strong> ${lead.score || 0}<br>
+            <strong>FAixa:</strong> ${lead.faixa || '-'}<br>
+            <strong>Mensagem:</strong> ${lead.mensagem || '-'}
+          `);
+        }
+      })
+      .catch(err => console.error("Error fetching lead:", err));
+    }
+
+    // Initialize on DOMContentLoaded
+    document.addEventListener("DOMContentLoaded", function() {
+      // Check auth status
+      checkAuthStatus();
+      
+      // Initialize module (default: odontologia)
+      setModule('odontologia');
+    });
+  </script>
+</body>
+</html>
