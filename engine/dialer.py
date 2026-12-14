@@ -244,6 +244,111 @@ def descartar(ligacao_id: int) -> dict:
     return ligacao(ligacao_id) or {}
 
 
+# ------------------------------------------------- discador manual
+
+def _find_lead_by_telefone(numero: str) -> dict | None:
+    """Busca lead existente pelo telefone (parcial, só dígitos)."""
+    limpo = "".join(ch for ch in (numero or "") if ch.isdigit())
+    if not limpo:
+        return None
+    conn = db.connect()
+    try:
+        rows = [dict(r) for r in conn.execute("SELECT * FROM leads").fetchall()]
+        for l in rows:
+            tel = "".join(ch for ch in (l.get("telefone") or "") if ch.isdigit())
+            if not tel:
+                continue
+            if tel.endswith(limpo) or limpo.endswith(tel) or \
+               tel[-8:] == limpo[-8:]:
+                return l
+        return None
+    finally:
+        conn.close()
+
+
+def discar_manual(numero: str, nome: str = "", lead_id: int = 0) -> dict:
+    """Discador manual: disca um número digitado ou um lead escolhido.
+
+    - acha o lead pelo telefone; se não existir, cria um lead novo
+    - cria a ligação (status='discando', automatico=0 — não entra na
+      qualificação automática da campanha)
+    - PABX demo: o _demo_tick avança os estados (discando→tocando→…)
+    - PABX http: chama discar_http e guarda o call_id
+    """
+    numero = (numero or "").strip()
+    if not numero:
+        raise ValueError("Informe o número para discar.")
+
+    lead = None
+    if lead_id:
+        lead = db.get_lead(int(lead_id))
+    if not lead:
+        lead = _find_lead_by_telefone(numero)
+    if not lead:
+        novo_id = db.insert_lead({
+            "nome": (nome or numero).strip(),
+            "telefone": numero,
+            "origem": "discador",
+            "canal": "ligacao",
+        })
+        lead = db.get_lead(int(novo_id)) if novo_id else None
+    if not lead:
+        raise ValueError("Não foi possível criar o lead para o número.")
+
+    pabx = pabx_ativo() or {"id": 0, "tipo": "demo", "url": "", "token": ""}
+
+    conn = db.connect()
+    row = conn.execute(
+        "INSERT INTO ligacoes (lead_id, pabx_id, destino, automatico, "
+        "com_voz, status, observacao, criado_em, atualizado_em) VALUES "
+        "(?,?,?,0,0,'discando',?,?,?) RETURNING *",
+        (lead["id"], int(pabx.get("id") or 0), "manual",
+         "discagem manual", _now(), _now()),
+    ).fetchone()
+    conn.commit()
+    conn.close()
+    g = dict(row)
+
+    if pabx.get("tipo") == "http":
+        try:
+            r = discar_http(lead, pabx)
+            call_id = str(r.get("call_id") or r.get("id") or "")
+            _atualizar_ligacao(g["id"], call_id=call_id,
+                               observacao=str(r.get("message", "")))
+            g = ligacao(g["id"]) or g
+        except Exception as exc:  # noqa: BLE001
+            _atualizar_ligacao(g["id"], status=FALHOU, observacao=str(exc))
+            g = ligacao(g["id"]) or g
+
+    return {"ok": True, "ligacao": g, "lead": lead,
+            "pabx": {"tipo": pabx.get("tipo", "demo")}}
+
+
+def encerrar_manual(ligacao_id: int) -> dict:
+    """Encerra uma ligação manual em andamento (vira 'concluida')."""
+    g = ligacao(ligacao_id)
+    if not g:
+        raise ValueError("Ligação não encontrada.")
+    if g["status"] in (CONCLUIDA, "descartada"):
+        return {"ok": True, "ligacao": g}
+    _atualizar_ligacao(ligacao_id, status=CONCLUIDA,
+                       observacao="encerrada manualmente")
+    return {"ok": True, "ligacao": ligacao(ligacao_id)}
+
+
+def ultimas_manuais(limite: int = 8) -> list[dict]:
+    """Últimas ligações manuais (para o campo 'últimos números')."""
+    conn = db.connect()
+    rows = [dict(r) for r in conn.execute(
+        "SELECT g.id, g.destino, g.status, g.criado_em, l.nome, l.telefone "
+        "FROM ligacoes g JOIN leads l ON l.id = g.lead_id "
+        "WHERE g.destino='manual' ORDER BY g.id DESC LIMIT ?",
+        (limite,),
+    )]
+    conn.close()
+    return rows
+
+
 def parar_campanha() -> dict:
     """Esvazia a fila: remove ligações em na_fila."""
     conn = db.connect()
@@ -517,7 +622,9 @@ def resumo() -> dict:
         "enviadas": enviadas,
         "na_fila": por_status.get(NA_FILA, 0),
         "em_andamento": sum(por_status.get(s, 0)
-                            for s in (DISCANDO, TOCANDO, ATENDIDA)),
+                            for s in (DISCANDO, TOCANDO)),
+        "ligacoes_discando": por_status.get(DISCANDO, 0),
+        "ligacoes_tocando": por_status.get(TOCANDO, 0),
         "falharam": por_status.get(FALHOU, 0),
     }
 

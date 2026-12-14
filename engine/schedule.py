@@ -19,11 +19,27 @@ def _prazo_dias(faixa: str, cfg: dict) -> int:
     return int(fu.get("lead_frio", 7))
 
 
-def schedule_followup(lead_id: int, cfg: dict, days: int | None = None) -> str:
-    """Define a data do próximo follow-up e devolve a string da data."""
+def schedule_followup(lead_id: int, cfg: dict, days: int | None = None,
+                      data: str | None = None) -> str:
+    """Define a data do próximo follow-up e devolve a string da data.
+
+    data: YYYY-MM-DD escolhido pelo usuário (tem prioridade sobre days).
+    """
     lead = db.get_lead(lead_id)
     if not lead:
         raise ValueError(f"Lead {lead_id} não encontrado.")
+
+    if data:
+        data = str(data).strip()
+        try:
+            escolhida = datetime.strptime(data, "%Y-%m-%d")
+        except ValueError:
+            raise ValueError("Data inválida (use AAAA-MM-DD).")
+        hoje = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        if escolhida < hoje:
+            raise ValueError("Não é possível agendar para data passada.")
+        db.update_lead(lead_id, followup_em=data, status="agendado")
+        return data
 
     if days is None:
         days = _prazo_dias(lead.get("faixa", "frio"), cfg)
@@ -33,19 +49,42 @@ def schedule_followup(lead_id: int, cfg: dict, days: int | None = None) -> str:
     return data
 
 
-def due_followups(today: str | None = None, modulo: str | None = None) -> list[dict]:
-    """Leads com follow-up vencido ou para hoje."""
+def due_followups(today: str | None = None, modulo: str | None = None,
+                  attendant_id: int | None = None, data: str | None = None,
+                  inicio: str | None = None, fim: str | None = None) -> list[dict]:
+    """Leads com follow-up vencido ou para hoje.
+
+    data:   se informado (YYYY-MM-DD), filtra somente essa data exata.
+    inicio: data mínima (inclusive), YYYY-MM-DD.
+    fim:    data máxima (inclusive), YYYY-MM-DD.
+    """
     today = today or datetime.now().strftime("%Y-%m-%d")
     conn = db.connect()
     try:
-        sql = """
-            SELECT * FROM leads
-            WHERE followup_em != '' AND followup_em <= ?
-        """
-        args: list = [today]
+        if data:
+            sql = "SELECT * FROM leads WHERE followup_em = ?"
+            args: list = [data]
+        elif inicio and fim:
+            sql = "SELECT * FROM leads WHERE followup_em BETWEEN ? AND ?"
+            args = [inicio, fim]
+        elif inicio:
+            sql = "SELECT * FROM leads WHERE followup_em != '' AND followup_em >= ?"
+            args = [inicio]
+        elif fim:
+            sql = "SELECT * FROM leads WHERE followup_em != '' AND followup_em <= ?"
+            args = [fim]
+        else:
+            sql = """
+                SELECT * FROM leads
+                WHERE followup_em != '' AND followup_em <= ?
+            """
+            args = [today]
         if modulo:
             sql += " AND modulo = ?"
             args.append(modulo)
+        if attendant_id is not None:
+            sql += " AND id IN (SELECT lead_id FROM lead_attendant_assignment WHERE attendant_id = ?)"
+            args.append(attendant_id)
         sql += """
             ORDER BY CASE faixa WHEN 'quente' THEN 0 WHEN 'morno' THEN 1 ELSE 2 END,
                      followup_em
@@ -57,14 +96,18 @@ def due_followups(today: str | None = None, modulo: str | None = None) -> list[d
 
 
 def mark(lead_id: int, status: str) -> None:
-    """Atualiza o status de um lead."""
+    """Atualiza o status de um lead e incrementa followup_etapa ao enviar."""
     allowed = {
         "novo", "qualificado", "mensagem_pronta", "followup_pronto", "enviado",
         "respondeu", "agendado", "reuniao_marcada", "fechado", "perdido",
     }
     if status not in allowed:
         raise ValueError(f"Status inválido: {status}. Use um de: {', '.join(sorted(allowed))}")
-    db.update_lead(lead_id, status=status)
+    lead = db.get_lead(lead_id)
+    etapa = (lead.get("followup_etapa") or 0) if lead else 0
+    if status == "enviado":
+        etapa += 1
+    db.update_lead(lead_id, status=status, followup_etapa=etapa)
 
 
 def agenda(lead_id: int, quando: str, cfg: dict) -> str:
@@ -77,10 +120,10 @@ def agenda(lead_id: int, quando: str, cfg: dict) -> str:
     return data
 
 
-def summary(cfg: dict, modulo: str | None = None) -> dict:
-    """Resumo geral para o painel (opcionalmente de um módulo)."""
-    c = db.counts(modulo=modulo)
-    due = due_followups(modulo=modulo)
+def summary(cfg: dict, modulo: str | None = None, attendant_id: int | None = None) -> dict:
+    """Resumo geral para o painel (opcionalmente de um módulo e/ou de um atendente)."""
+    c = db.counts(modulo=modulo, attendant_id=attendant_id)
+    due = due_followups(modulo=modulo, attendant_id=attendant_id)
     return {
         "totais": c.get("total", 0),
         "por_status": {k: v for k, v in c.items() if k != "total"},

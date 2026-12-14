@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS leads (
     mensagem    TEXT DEFAULT '',
     observacao  TEXT DEFAULT '',
     followup_em TEXT DEFAULT '',
+    followup_etapa INTEGER DEFAULT 0,
     criado_em   TEXT NOT NULL,
     atualizado_em TEXT NOT NULL,
     attendant_id INTEGER DEFAULT NULL
@@ -129,6 +130,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute(f"ALTER TABLE leads ADD COLUMN modulo TEXT DEFAULT '{DEFAULT_MODULO}'")
     if "preferencia" not in cols:
         conn.execute("ALTER TABLE leads ADD COLUMN preferencia TEXT DEFAULT ''")
+    if "followup_etapa" not in cols:
+        conn.execute("ALTER TABLE leads ADD COLUMN followup_etapa INTEGER DEFAULT 0")
     conn.commit()
 
 
@@ -163,7 +166,7 @@ def insert_lead(data: dict) -> int:
         conn.close()
 
 
-def all_leads(status: str | None = None, modulo: str | None = None, attendant_id: int | None = None) -> list[dict]:
+def all_leads(status: str | None = None, modulo: str | None = None, canal: str | None = None, origin: str | None = None, attendant_id: int | None = None) -> list[dict]:
     conn = connect()
     try:
         if attendant_id is not None:
@@ -177,6 +180,12 @@ def all_leads(status: str | None = None, modulo: str | None = None, attendant_id
             if modulo:
                 conds.append("modulo = ?")
                 args.append(modulo)
+            if canal:
+                conds.append("canal = ?")
+                args.append(canal)
+            if origin:
+                conds.append("origem = ?")
+                args.append(origin)
             sql = "SELECT * FROM leads" + (" WHERE " + " AND ".join(conds) if conds else "")
             rows = conn.execute(sql, args).fetchall()
         return [dict(r) for r in rows]
@@ -209,16 +218,31 @@ def update_lead(lead_id: int, **fields) -> None:
         conn.close()
 
 
-def counts(modulo: str | None = None) -> dict:
+def counts(modulo: str | None = None, attendant_id: int | None = None) -> dict:
     conn = connect()
     try:
-        where, args = ("", []) if not modulo else (" WHERE modulo = ?", [modulo])
-        rows = conn.execute(
-            f"SELECT status, COUNT(*) AS n FROM leads{where} GROUP BY status", args
-        ).fetchall()
-        total = conn.execute(
-            f"SELECT COUNT(*) AS n FROM leads{where}", args
-        ).fetchone()["n"]
+        if attendant_id is not None:
+            # atendente: só leads designados a ele
+            join = " FROM leads l JOIN lead_attendant_assignment la ON l.id = la.lead_id WHERE la.attendant_id = ?"
+            args: list = [attendant_id]
+            where_mod = ""
+            if modulo:
+                where_mod = " AND l.modulo = ?"
+                args.append(modulo)
+            rows = conn.execute(
+                f"SELECT l.status AS status, COUNT(*) AS n{join}{where_mod} GROUP BY l.status", args
+            ).fetchall()
+            total = conn.execute(
+                f"SELECT COUNT(*) AS n{join}{where_mod}", args
+            ).fetchone()["n"]
+        else:
+            where, args = ("", []) if not modulo else (" WHERE modulo = ?", [modulo])
+            rows = conn.execute(
+                f"SELECT status, COUNT(*) AS n FROM leads{where} GROUP BY status", args
+            ).fetchall()
+            total = conn.execute(
+                f"SELECT COUNT(*) AS n FROM leads{where}", args
+            ).fetchone()["n"]
         out = {r["status"]: r["n"] for r in rows}
         out["total"] = total
         return out

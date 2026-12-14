@@ -1,54 +1,97 @@
-# ============================================================
-#  MÓDULO: ODONTOLOGIA — Mensagens prontas
-# ============================================================
-#  A IA preenche os campos {nome}, {motivo} etc. com base
-#  nas respostas da qualificação.
-
 abertura:
-  whatsapp: |
-    Oi {nome}! Aqui é da {negocio}.
+  whatsapp: 'Oi {nome}! Aqui é da {negocio}.
+
     Vi que você quer resolver {motivo}. Posso te ajudar com isso agora?
+
     A {diferencial} — quer que eu reserve um horário?
 
-  ligacao: |
-    Roteiro de ligação para {nome}:
+    '
+  ligacao: 'Roteiro de ligação para {nome}:
+
     1. Apresente-se: "Aqui é {negocio}, {seu_nome}"
+
     2. Motivo do contato: {motivo}
+
     3. Pergunte: "Como está essa questão hoje?"
+
     4. Ofereça: {diferencial}
+
     5. Feche: "Consigo encaixar {horario}. Fica bom pra você?"
 
-  instagram: |
-    Oi {nome}! 😊 Aqui é {negocio}.
+    '
+  instagram: 'Oi {nome}! 😊 Aqui é {negocio}.
+
     Notei que você tem interesse em {motivo}. Posso te passar
+
     as informações? {diferencial}!
 
-  linkedin: |
-    Olá {nome}, tudo bem?
+    '
+  linkedin: 'Olá {nome}, tudo bem?
+
     Sou da {negocio} e gostaria de conversar sobre {motivo}.
+
     Temos {diferencial}. Posso te enviar os detalhes?
 
-# ------------------------------------------------------------
-#  MENSAGENS DE FOLLOW-UP (por prazo)
-# ------------------------------------------------------------
+    '
 followup:
-  rapido: |
-    Oi {nome}, sou da {negocio}. Deixei seu orçamento pronto,
-    quer que eu te envie? É {diferencial}.
+  etapa1:
+    rapido: 'Oi {nome}, sou da {negocio}. Deixei seu orçamento pronto,
 
-  medio: |
-    Oi {nome}! Passando só pra saber se você teve tempo de
-    ver o orçamento que te mandei. Posso tirar suas dúvidas?
+      quer que eu te envie? É {diferencial}.
 
-  longo: |
-    Oi {nome}, tudo bem? Sei que a corrida é grande, mas
-    reservei um horário pra você esta semana. Quer que eu
-    confirme? {parcelamento} pra facilitar.
+      '
+    medio: 'Oi {nome}! Passando só pra saber se você teve tempo de
 
-# ------------------------------------------------------------
-#  ENCERRAMENTO — quando o lead fecha
-# ------------------------------------------------------------
-fechamento: |
-  Perfeito {nome}! Já está agendado. 🦷
+      ver o orçamento que te mandei. Posso tirar suas dúvidas?
+
+      '
+    longo: 'Oi {nome}, tudo bem? Sei que a corrida é grande, mas
+
+      reservei um horário pra você esta semana. Quer que eu
+
+      confirme? {parcelamento} pra facilitar.
+
+      '
+  etapa2:
+    rapido: '{nome}, tudo bem? Vi que você não respondeu ainda.
+
+      Posso te ajudar com alguma dúvida sobre o orçamento?
+
+      '
+    medio: 'Oi {nome}! Sei que a vida anda corrida, mas queria
+
+      confirmar se você ainda tem interesse. Posso ajudar?
+
+      '
+    longo: '{nome}, passando só pra não deixar esquecer.
+
+      Ainda temos {diferencial} disponível. Quer que eu
+
+      reserve um horário?
+
+      '
+  etapa3:
+    rapido: '{nome}, última mensagem por aqui. Se precisar de
+
+      qualquer coisa, é só chamar. {diferencial} continua
+
+      disponível.
+
+      '
+    medio: '{nome}, não vou incomodar mais. Mas se mudar de ideia,
+
+      estou à disposição. {diferencial}!
+
+      '
+    longo: '{nome}, encerrando por aqui. Obrigado pelo tempo.
+
+      Se precisar, é só chamar. {diferencial}!
+
+      '
+fechamento: 'Perfeito {nome}! Já está agendado. 🦷
+
   {negocio} — {horario}
+
   Se precisar desmarcar, é só me chamar aqui.
+
+  '

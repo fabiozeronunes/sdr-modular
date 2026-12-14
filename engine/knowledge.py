@@ -114,6 +114,11 @@ def write(modulo: str | None, conteudo: str, fonte: str = "editor",
     return out
 
 
+def get(modulo: str | None = None) -> dict:
+    """Alias de read() — compatibilidade com web.py."""
+    return read(modulo)
+
+
 def template(modulo: str | None) -> str:
     """Modelo inicial para o módulo."""
     return TEMPLATE.format(modulo=_safe(modulo).replace("-", " ").title())

@@ -84,12 +84,12 @@ def compose(lead_id: int, canal: str = "whatsapp", module: dict | None = None) -
 
 
 def followup_message(lead_id: int, module: dict | None = None, canal: str | None = None) -> str:
-    """Gera a mensagem de follow-up pronta, escolhendo o template pelo prazo.
+    """Gera a mensagem de follow-up pronta, escolhendo o template pela etapa e faixa.
 
-    Regra: quanto mais tempo sem resposta, mais suave o tom.
-      - lead_quente / poucos dias  -> template 'rapido'
-      - lead_morno / médio prazo   -> template 'medio'
-      - lead_frio / muito tempo    -> template 'longo'
+    Regra:
+      - followup_etapa define qual round (1, 2, 3)
+      - faixa define o tom (rapido/medio/longo)
+      - se >10 dias sem resposta, suaviza para 'longo'
     """
     from .config import load_module
 
@@ -98,7 +98,15 @@ def followup_message(lead_id: int, module: dict | None = None, canal: str | None
     if not lead:
         raise ValueError(f"Lead {lead_id} não encontrado.")
 
-    templates = (module["messages"].get("followup") or {})
+    # Determina etapa (próxima etapa a ser enviada)
+    etapa = (lead.get("followup_etapa") or 0) + 1
+    if etapa < 1:
+        etapa = 1
+    if etapa > 3:
+        etapa = 3
+
+    templates_root = (module["messages"].get("followup") or {})
+    etapa_templates = templates_root.get(f"etapa{etapa}") or templates_root.get("etapa1") or {}
     negocio = module["qualify"].get("negocio", {}) or {}
 
     faixa = lead.get("faixa") or "frio"
@@ -109,12 +117,11 @@ def followup_message(lead_id: int, module: dict | None = None, canal: str | None
     else:
         chave = "longo"
 
-    template = templates.get(chave) or templates.get("medio") or templates.get("rapido", "")
+    template = etapa_templates.get(chave) or etapa_templates.get("medio") or etapa_templates.get("rapido", "")
     if not template:
         raise ValueError("Módulo sem template de follow-up (messages.yaml).")
 
     # Se já passou bastante tempo, suaviza ainda mais
-    import re as _re
     from datetime import datetime
     dias = 0
     if lead.get("followup_em"):
@@ -123,25 +130,34 @@ def followup_message(lead_id: int, module: dict | None = None, canal: str | None
             dias = max(0, (datetime.now() - alvo).days)
         except ValueError:
             dias = 0
-    if dias > 10 and chave != "longo" and templates.get("longo"):
-        template = templates["longo"]
+    if dias > 10 and chave != "longo" and etapa_templates.get("longo"):
+        template = etapa_templates["longo"]
 
     # preenche campos simples direto (sem IA, é barato e instantâneo)
     texto = template
-    for campo, valor in {
+    valores = {
         "nome": lead.get("nome", "").split()[0] if lead.get("nome") else "",
         "negocio": negocio.get("nome", ""),
         "diferencial": negocio.get("diferencial", ""),
         "parcelamento": negocio.get("parcelamento", ""),
         "horario": negocio.get("horario", ""),
-    }.items():
+    }
+    # escassez: condições vigentes sobrescrevem variáveis (ex.: semana X)
+    try:
+        from . import escassez
+        for campo, valor in escassez.overrides().items():
+            if campo in valores and valor:
+                valores[campo] = valor
+    except Exception:  # noqa: BLE001 — sem escassez: segue normal
+        pass
+    for campo, valor in valores.items():
         texto = texto.replace("{" + campo + "}", str(valor))
 
     # se sobrou placeholder, a IA completa
     if "{" in texto:
         ctx = _context(lead, module, canal or lead.get("canal") or "whatsapp")
         user = (
-            f"{ctx}\n\nTEMPLATE DE FOLLOW-UP:\n{template}\n\n"
+            f"{ctx}\n\nTEMPLATE DE FOLLOW-UP (etapa {etapa}):\n{template}\n\n"
             f"Preencha os campos e devolva o texto final pronto pra enviar.\n"
             f"Responda APENAS com JSON: {{\"mensagem\": \"...\"}}"
         )

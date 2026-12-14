@@ -1889,7 +1889,50 @@ Isso permitirá o admin definir uma nova senha.`)) {
       });
     }
 
-    // Toggle tabela/kanban
+
+
+    // Click handler para kanban cards - navegar para atendimento quando clicar no lead
+    document.querySelectorAll('.kanban-card').forEach(card => {
+      card.addEventListener('click', async (e) => {
+        // Nao acionar se o clique foi em botao de açao (qualificar/msg)
+        const actionBtn = e.target.closest('button[data-action]');
+        if(actionBtn) return;
+        
+        const leadId = card.dataset.id;
+        if(!leadId) return;
+        
+        // Armazenar lead selecionado
+        window.AT_LEAD = window.AT_LEAD || {};
+        window.AT_LEAD.id = leadId;
+        
+        // Preencher o select de atendimento com o lead
+        const leadSel = document.getElementById('at-lead-id');
+        if(leadSel) {
+          // Remover options existentes e adicionar o lead
+          leadSel.innerHTML = '<option value="">Selecione um lead</option>';
+          const lead = LEADS_DATA.find(l => l.id === +leadId);
+          if(lead) {
+            leadSel.innerHTML += `<option value="${lead.id}" selected>${escapeHtml(lead.nome)} · ${escapeHtml(lead.tel || '')}</option>`;
+            // Preencher outros campos
+            document.getElementById('at-msg-lead').value = '';
+            document.getElementById('modulo-ativo').textContent = lead.modulo || 'odontologia';
+          }
+        }
+        
+        // Mostrar tela de atendimento
+        const atendimentoSection = document.getElementById('tab-atendimento');
+        if(atendimentoSection) {
+          atendimentoSection.classList.remove('hidden');
+          // Atualizar abas
+          document.querySelectorAll('.tab-nav button').forEach(b => {
+            b.classList.remove('active-view');
+          });
+          // Marcar atendimento como ativo
+          const atendimentoBtn = document.querySelector('button[data-tab="atendimento"]');
+          if(atendimentoBtn) atendimentoBtn.classList.add('active-view');
+        }
+      });
+    });    // Toggle tabela/kanban
     document.getElementById('btn-kanban-view').addEventListener('click', () => {
       document.getElementById('kanban-section').classList.remove('hidden');
       document.getElementById('leads-table').closest('table').closest('section').classList.add('hidden');

@@ -1,0 +1,17 @@
+# fly.toml app configuration file generated for sdr-modular-muddy-hollow-8244 on 2026-12-10T13:46:39-03:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'sdr-modular-muddy-hollow-8244'
+primary_region = 'gru'
+
+[build]
+[[services]]
+  protocol = ''
+  internal_port = 8088
+  ports = []
+
+[[vm]]
+  memory = '1gb'
+  cpus = 1
